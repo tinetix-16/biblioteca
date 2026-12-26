@@ -274,7 +274,7 @@ let to = '';
   if (typeof details !== 'function' || !videos.size) return;
   // Segunda vuelta: abre la página de cada video para leer actores, etiquetas y duración.
   // Lo leído se guarda en este navegador para poder seguir si se corta.
-  const KEEP = 'vt-detalles', list = [...videos], raw = new Map(); let info = {}, menu = null, at = 0, bad = 0;
+  const KEEP = 'vt-detalles2', list = [...videos], raw = new Map(); let info = {}, menu = null, at = 0, bad = 0;
   try { info = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
   const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(info)); } catch (e) {} };
   const words = (d, re) => { const c = {};
@@ -283,7 +283,7 @@ let to = '';
       const s = clean(a.textContent).replace(/,/g, ' '); if (s && s.length < 40) c[s] = (c[s] || 0) + 1;
     } catch (e) {}
     return c; };
-  const read = d => {
+  const read = (d, page) => {
     const o = { stars: words(d, /\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/), tags: words(d, /\/(tags?|categor\w+|cat)\/[^/]+/), sure: [], secs: 0, img: '', emb: '' };
     const found = [...d.querySelectorAll('meta[property^="og:video"],meta[name="twitter:player"]')].map(m => m.content);
     for (const s of d.querySelectorAll('script[type="application/ld+json"]')) try {
@@ -300,8 +300,11 @@ let to = '';
     o.secs = o.secs || (m && parseInt(m.content, 10)) || 0; o.img = g ? pic([g.content], origin) : '';
     // Dirección oficial para incrustar, si la página la publica.
     for (const e of d.querySelectorAll('textarea,input')) found.push(...((e.value || e.textContent || e.getAttribute('value') || '').match(/(?:https?:)?\/\/[^\s"'<>]+/g) || []));
-    const site = here.hostname.split('.').slice(-2).join('.');
-    for (const s of found) try { const u = new URL(s, origin); if (/embed/i.test(u.pathname) && u.hostname.endsWith(site) && u.href.length < 300) { u.protocol = 'https:'; o.emb = u.href; break; } } catch (e) {}
+    found.push(...(d.documentElement.innerHTML.replace(/\\\//g, '/').match(/(?:(?:https?:)?\/\/[\w.-]+)?\/embed\/[\w\/-]+/g) || []));
+    // Vale la que lleva el número de este video; a igualdad, la más completa.
+    const site = here.hostname.split('.').slice(-2).join('.'), id = (new URL(page).pathname.match(/^\/videos?[\/-](\w+)/) || [])[1], ok = [];
+    for (const s of found) try { const u = new URL(s, origin); if (/\/embed\//i.test(u.pathname) && u.hostname.endsWith(site) && u.href.length < 300 && u.pathname.split('/').includes(id)) { u.protocol = 'https:'; ok.push(u.href); } } catch (e) {}
+    o.emb = ok.sort((a, b) => b.split('/').length - a.split('/').length)[0] || '';
     return o;
   };
   // Los enlaces que salen en casi todas las páginas son el menú de la web. Uno de ellos solo cuenta
@@ -330,7 +333,7 @@ let to = '';
     await nap(gap); if (stopped()) return;
     let code = 0; try {
       const r = await fetch(k, { credentials: 'include', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}) }); code = r.status;
-      if (r.ok) { const d = new DOMParser().parseFromString(await r.text(), 'text/html'); bad = 0; why = ''; return read(d); }
+      if (r.ok) { const d = new DOMParser().parseFromString(await r.text(), 'text/html'); bad = 0; why = ''; return read(d, k); }
       if (code === 404 || code === 410) { bad = 0; return 'borrado'; }
     } catch (e) { code = code || 0; }
     if (Date.now() >= until) { bad++; gap = Math.min(5000, gap * 2); why = code ? 'error ' + code : 'sin respuesta'; until = Date.now() + Math.min(60, 5 * 2 ** (bad - 1)) * 1000; keep(); show(); }
@@ -352,7 +355,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.5.2',LECTOR='1.5.0';
+const APP='1.5.3',LECTOR='1.5.3';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const fresh=()=>({f:[],nf:[],ph:[],v:[],p:[],gone:[],s:[],e:1});
@@ -466,7 +469,7 @@ function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la 
   if(b){S.nf=[...new Set([...S.nf,...b.nf])];S.ph=[...new Map([...b.ph,...S.ph])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
  $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
  if(r.lector&&r.lector!==LECTOR)R.append(' Ojo: el código de tu atajo es '+(r.lector==='antigua'?'antiguo':'la versión '+r.lector)+' y ahora va por la '+LECTOR+'. Cópialo de nuevo aquí abajo para traer imágenes, actores y etiquetas.');
- if(b===null&&r.out.length>3&&r.lector===LECTOR)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'.');
+ if(b===null&&r.out.length>3&&r.lector===LECTOR)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
  if(r.next){const a=document.createElement('a');a.href=r.next;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir donde se quedó';a.style.color='var(--hot)';R.append(' Faltan páginas: abre la siguiente y repite la exportación. ',a)}}
 var copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok);return true}catch(e){toast('No se pudo copiar solo. Selecciona el texto y cópialo.');return false}};
 const mk='javascript:'+encodeURIComponent($('codem').textContent.replace('READER',()=>$('code').textContent).replaceAll('VERSION_LECTOR',LECTOR));
@@ -565,7 +568,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='6fa153fb472c';let nueva='';
+const VER='de1ff21c0f8f';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
