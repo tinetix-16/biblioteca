@@ -43,6 +43,7 @@ ul{list-style:none;margin:0;padding:0}
 .panel #pick{display:none}.panel #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr));gap:16px 12px}.panel #list li{display:block;position:relative;border:0;padding:0;min-width:0}.panel #list a{display:block;padding:0}.panel #list img,.panel #list i{display:grid;place-items:center;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--card)}.panel #list i svg{width:34px;height:34px;fill:var(--line)}
 .panel #list a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.3;margin:8px 48px 0 2px;min-height:2.6em}.panel #list small{display:none}.panel #list b{position:absolute;right:6px;top:6px;background:#1b0817e0;color:var(--ink);font-size:13px;padding:2px 7px;border-radius:6px}.panel #list li button{position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;font-size:22px;line-height:1;background:none}
 #dm{margin:14px 0 12px;gap:6px}#dm button{padding:10px 11px;font-size:15px}#dm [aria-pressed=true]{background:var(--hot);color:#260d21}#dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr));gap:18px 12px;margin-bottom:16px}#dl li{position:relative;min-width:0}#dl a{display:block;color:var(--ink);text-decoration:none}#dl img,#dl i{display:grid;place-items:center;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--card)}#dl i svg{width:34px;height:34px;fill:var(--line)}#dl a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:15px;line-height:1.3;margin:8px 48px 0 2px;min-height:2.6em}#dl small{margin:4px 48px 0 2px;font-size:13px}#dl b{position:absolute;right:6px;top:6px;background:#1b0817e0;font-size:13px;padding:2px 7px;border-radius:6px}#dl li{padding-bottom:0}#dl li button{position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;font-size:24px;line-height:1}
+.panel #list a,#dl a{position:relative}.viva:after{content:'';position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;border-radius:12px;box-shadow:inset 0 0 0 3px var(--hot);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23000a'/%3E%3Cpath d='M19 14v20l16-10z' fill='%23fff'/%3E%3C/svg%3E") center/52px no-repeat}
 #rapidos{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}#rapidos button{flex:none;padding:10px 11px;font-size:15px}#rapidos [aria-pressed=true]{background:var(--hot);color:#260d21}#activas:not(:empty){margin-bottom:12px}#activas button{padding:8px 12px;min-height:40px;font-size:14px;border:1px solid var(--hot)}
 #menu{position:fixed;z-index:6;left:0;top:0;bottom:0;width:min(84vw,330px);background:var(--card);padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}#menu.abierto{transform:none;visibility:visible}#fondo{display:none}#menu.abierto+#fondo{display:block;position:fixed;inset:0;z-index:5;background:#0009}
 #mcab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#mcab h2{margin:0}#mcab button,#mm{background:var(--bg)}#menu h3{font-size:14px;color:var(--soft);margin:16px 0 4px}#ml button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;padding:8px 10px;min-height:44px;font-weight:500}#ml button span{overflow-wrap:anywhere;min-width:0}#ml small{flex:none}#ml [aria-pressed=true]{background:var(--hot);color:#260d21}#ml [aria-pressed=true] small{color:#260d21}#mm{width:100%;margin-top:10px}
@@ -66,7 +67,7 @@ main>section{max-width:1240px;padding-top:32px}nav{justify-content:center}nav bu
 #mine,#sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#mine li,#sites li{margin:0;align-content:start}
 #s-importar ol,#s-importar pre,#s-importar textarea{max-width:760px}
 .panel #lib{display:block}.panel #side{position:static;display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;align-items:start}.panel #side>*{margin-top:0!important;margin-bottom:12px!important}.panel #side>.row{grid-column:1/-1}.panel #side>.row:has(#clear[hidden]){display:none}
-.panel #zona{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}.panel #menu{position:sticky;top:76px;bottom:auto;z-index:1;width:auto;max-height:calc(100dvh - 92px);transform:none;visibility:visible;transition:none;border-radius:14px;padding:12px}.panel #menu+#fondo,.panel #mx,.panel #mt{display:none}.panel #list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#cont{scroll-margin-top:84px;min-width:0}}
+.panel #zona{display:grid;grid-template-columns:172px minmax(0,1fr);gap:16px;align-items:start}main>.panel{max-width:1600px;padding-left:16px;padding-right:16px}.panel #menu{position:sticky;top:76px;bottom:auto;z-index:1;width:auto;max-height:calc(100dvh - 92px);transform:none;visibility:visible;transition:none;border-radius:14px;padding:10px}.panel #menu+#fondo,.panel #mt{display:none}.panel #list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px 14px}#dl{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.panel #mcab h2{font-size:17px}.panel #mcab button{padding:6px 8px;min-height:36px;font-size:13px}.panel #ml button{padding:8px 6px;font-size:15px}.panel.sinmenu #zona{display:block}.panel.sinmenu #menu{display:none}.panel.sinmenu #mt{display:block}.panel.sinmenu #list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}#cont{scroll-margin-top:84px;min-width:0}}
 nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#toast{bottom:calc(20px + env(safe-area-inset-bottom))}#ghon p{margin-bottom:10px}
 </style></head><body>
 <nav aria-label="Secciones"><button data-tab="videos">Videos</button><button data-tab="playlists">Playlists</button><button data-tab="actores">Actores</button><button data-tab="buscar">Descubrir</button><button data-tab="importar">Añadir</button></nav>
@@ -82,7 +83,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <select id="sort" aria-label="Orden"><option value="new">Más recientes<option value="old">Más antiguos<option value="azar">Al azar<option value="az">Título A-Z<option value="short">Más cortos<option value="long">Más largos<option value="vistos">Más vistos</select></div>
 <select id="site" aria-label="Sitio" style="margin-bottom:14px"></select>
 <div class="row"><button id="clear" hidden></button></div>
-</div><div id="zona"><aside id="menu" aria-label="Filtrar por etiquetas"><div id="mcab"><h2>Etiquetas</h2><button id="mx">Cerrar</button></div><input id="mq" type="search" placeholder="Buscar etiqueta" aria-label="Buscar etiqueta"><div id="ml"></div><button id="mm" hidden></button></aside><div id="fondo"></div>
+</div><div id="zona"><aside id="menu" aria-label="Filtrar por etiquetas"><div id="mcab"><h2>Etiquetas</h2><button id="mx">Ocultar</button></div><input id="mq" type="search" placeholder="Buscar etiqueta" aria-label="Buscar etiqueta"><div id="ml"></div><button id="mm" hidden></button></aside><div id="fondo"></div>
 <div id="cont"><div id="rapidos"><button id="mt" aria-expanded="false" aria-controls="menu">Etiquetas</button><button data-orden="new" aria-label="Más recientes primero">Recientes</button><button data-orden="old" aria-label="Más antiguos primero">Antiguos</button><button data-orden="azar">Al azar</button></div><div class="row" id="activas"></div><div id="barra"><p id="count" role="status"></p><button id="azar" hidden>Abrir uno al azar</button><button id="vista" hidden></button></div><ul id="list"></ul><button id="more" hidden>Mostrar más</button>
 </div></div></div></section>
 <section id="s-playlists" hidden>
@@ -144,7 +145,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <h2>Copia de seguridad</h2><p>La lista se guarda en tu repositorio privado y se ve en todos los dispositivos que conectes. Para tener una copia aparte, guarda el texto en Notas; para recuperarla, pégalo en el cuadro de arriba. «Borrar todo» la borra en todos los dispositivos.</p>
 <div class="row"><button id="bk">Copiar mi videoteca</button><button id="wipe">Borrar todo</button></div>
 <textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
-<div id="aj" hidden><h2>Miniaturas</h2><p>Las que ves en pantalla van pasando escenas del video. Gastan más datos.</p><button id="mov"></button></div>
+<div id="aj" hidden><h2>Miniaturas</h2><label>Pasar escenas del video<select id="mov"><option value="tocar">Al primer toque; el segundo abre el video<option value="todas">Siempre, todas las que se ven (gasta más datos)<option value="no">Nunca; un toque abre el video</select></label></div>
 </section></main>
 <dialog id="pl" aria-labelledby="plt"><div id="plw"><div id="plf"></div><div id="plk"><button id="plb" aria-label="Video anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="plg">Pantalla completa</button><button class="hot" id="pln" aria-label="Video siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></div><h2 id="plt"></h2><p id="pli"></p><div class="row" id="pla" role="group" aria-label="Actores"></div><label>El siguiente será<select id="plm"><option value="orden">El siguiente de la lista<option value="azar">Uno al azar<option value="vistos">De los que más veo<option value="tema">De la misma temática<option value="actor">Con el mismo actor</select></label><p id="plq" role="status"></p><div class="row"><button class="hot" id="plsi" hidden>Guardar en mi videoteca</button><button id="plx">No se ve</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plc">Cerrar</button></div></dialog>
 <dialog id="dv"><h2>Editar video</h2><label>Título<input id="et"></label><label>Etiquetas, separadas por comas<input id="eg" autocapitalize="off"></label><label>Actores, separados por comas<input id="ea"></label><label>Temas, separados por comas<input id="ec"></label><div id="ch"></div><div class="row" style="margin-top:14px"><button class="hot" id="dvok">Listo</button><button id="del">Quitar video</button></div></dialog>
@@ -383,7 +384,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.9.0',LECTOR='1.5.4';
+const APP='1.10.0',LECTOR='1.5.4';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -428,8 +429,11 @@ function menu(R){const m=new Map();for(const v of R)for(const[k,[t,l]]of etqs(v)
  $('activas').innerHTML=si.map(x=>`<button data-etq="${esc(x.k)}" aria-label="Quitar ${esc(x.t)}">${esc(x.t)} ✕</button>`).join('')+(si.length>1?'<button id="sinetq">Quitar todas</button>':'');
  $('mt').textContent=si.length?'Etiquetas ('+si.length+')':'Etiquetas';
  if(foco!==undefined&&foco!==null){const e=[...document.querySelectorAll('#ml [data-etq]')].find(e=>e.dataset.etq===foco);if(e)e.focus({preventScroll:true})}}
-const cajon=si=>{$('menu').classList.toggle('abierto',si);$('mt').setAttribute('aria-expanded',si);if(si)$('mx').focus();else if($('menu').contains(document.activeElement))$('mt').focus()};
-$('mt').onclick=()=>cajon(true);$('mx').onclick=$('fondo').onclick=()=>cajon(false);addEventListener('keydown',e=>{if(e.key==='Escape')cajon(false)});
+// En el iPad el menú está fijo a la izquierda y se puede ocultar; en el iPhone se abre por encima.
+const fijo=()=>$('s-videos').classList.contains('panel')&&matchMedia('(min-width:740px)').matches;
+try{if(localStorage.getItem(KEY+'-menu')==='no')$('s-videos').classList.add('sinmenu')}catch(e){}
+const cajon=si=>{if(fijo()){$('menu').classList.remove('abierto');$('s-videos').classList.toggle('sinmenu',!si);$('mt').setAttribute('aria-expanded',si);try{localStorage.setItem(KEY+'-menu',si?'si':'no')}catch(e){}$(si?'mx':'mt').focus({preventScroll:true});return}$('menu').classList.toggle('abierto',si);$('mt').setAttribute('aria-expanded',si);if(si)$('mx').focus();else if($('menu').contains(document.activeElement))$('mt').focus()};
+$('mt').onclick=()=>cajon(true);$('mx').onclick=$('fondo').onclick=()=>cajon(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu').classList.contains('abierto'))cajon(false)});
 $('mq').addEventListener('input',()=>{topeE=40;menu(visible())});$('mm').onclick=()=>{topeE+=100;menu(visible())};
 const arriba=()=>{if($('cont').getBoundingClientRect().top<0)$('cont').scrollIntoView()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-etq],#sinetq,[data-orden]');if(!b)return;if(b.dataset.orden){if(b.dataset.orden==='azar')puesto=new WeakMap();$('sort').value=b.dataset.orden;$('sort').dispatchEvent(new Event('input'))}else{if(b.id)elegidas.clear();else if(!elegidas.delete(b.dataset.etq))elegidas.add(b.dataset.etq);limit=60;draw()}arriba()});
@@ -509,15 +513,22 @@ document.addEventListener('keydown',e=>{if(!$('pl').open||e.target.tagName==='SE
 document.addEventListener('click',e=>{const a=e.target.closest('#list a,#po');if(!a||e.metaKey||e.ctrlKey)return;const v=S.v.find(v=>v.u===a.getAttribute('href'));if(v&&play(v))e.preventDefault()});
 const STOP=new Set('para como pero este esta estos estas con por los las una uno unos unas del que sus the and for with from his her him your you this that are was our out off into gets get got video videos full free part new hot'.split(' '));
 // Miniaturas en movimiento: el nombre de la imagen lleva el número de fotograma (del 1 al 15). Solo se mueven las que están a la vista.
-const FOTO=/([-/])(\d{1,2})((?:_\d+)?\.jpg)$/,cine=new WeakMap();let mueve=!matchMedia('(prefers-reduced-motion:reduce)').matches;try{const m=localStorage.getItem(KEY+'-mov');if(m)mueve=m==='si'}catch(e){}
-$('aj').hidden=!FUERA;const pintaMov=()=>{$('mov').textContent=mueve?'Parar miniaturas':'Mover miniaturas'};pintaMov();
-$('mov').onclick=()=>{mueve=!mueve;try{localStorage.setItem(KEY+'-mov',mueve?'si':'no')}catch(e){}pintaMov()};
-function mover(){if(!FUERA||!mueve||document.hidden||document.querySelector('dialog[open]')||$('menu').classList.contains('abierto'))return;
- for(const m of document.querySelectorAll('section:not([hidden]) #list img,section:not([hidden]) #dl img')){const b=m.getBoundingClientRect();if(b.bottom<40||b.top>innerHeight-40||!m.complete){const c=cine.get(m);if(c)c.t=0;continue}
-  let c=cine.get(m);if(!c){const x=m.src.match(FOTO);c={x:x&&+x[2]<=15?x:null,n:x?+x[2]:0,t:0,mal:new Set(),bien:0,ocupada:false,raiz:x?m.src.slice(0,x.index):''};cine.set(m,c)}
-  if(!c.x||c.ocupada||(c.mal.size>2&&!c.bien)||++c.t<2)continue;let n=c.n;do n=n%15+1;while(c.mal.has(n)&&n!==c.n);if(n===c.n)continue;c.ocupada=true;const i=new Image;i.referrerPolicy='no-referrer';
-  i.onload=()=>{c.ocupada=false;c.n=n;c.bien++;if(mueve&&m.isConnected)m.src=i.src};i.onerror=()=>{c.ocupada=false;c.mal.add(n)};i.src=c.raiz+c.x[1]+n+c.x[3]}}
-setInterval(mover,900);
+const FOTO=/([-/])(\d{1,2})((?:_\d+)?\.jpg)$/,cine=new WeakMap();let mueve='tocar',activo=null,previo=false,dedo=false;try{const m=localStorage.getItem(KEY+'-mov');if(m==='todas'||m==='no')mueve=m}catch(e){}
+$('aj').hidden=!FUERA;$('mov').value=mueve;$('mov').onchange=()=>{mueve=$('mov').value;activar(null);try{localStorage.setItem(KEY+'-mov',mueve)}catch(e){}};
+const TARJ='.panel #list a,#dl a';
+function avanza(m,ya){let c=cine.get(m);if(!c){const x=m.src.match(FOTO);c={x:x&&+x[2]<=15?x:null,o:m.src,n:x?+x[2]:0,t:0,mal:new Set(),bien:0,ocupada:false,raiz:x?m.src.slice(0,x.index):''};cine.set(m,c)}
+ if(!c.x||c.ocupada||(c.mal.size>2&&!c.bien)||(!ya&&++c.t<2))return;let n=c.n;do n=n%15+1;while(c.mal.has(n)&&n!==c.n);if(n===c.n)return;c.ocupada=true;const i=new Image;i.referrerPolicy='no-referrer';
+ i.onload=()=>{c.ocupada=false;c.n=n;c.bien++;if(m.isConnected&&(mueve==='todas'||activo&&activo.contains(m)))m.src=i.src};i.onerror=()=>{c.ocupada=false;c.mal.add(n)};i.src=c.raiz+c.x[1]+n+c.x[3]}
+function mover(){if(!FUERA||mueve==='no'||document.hidden||document.querySelector('dialog[open]')||$('menu').classList.contains('abierto'))return;
+ if(mueve==='tocar'){const m=activo&&activo.isConnected&&activo.querySelector('img');if(m){const b=m.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)avanza(m,true)}return}
+ for(const m of document.querySelectorAll('section:not([hidden]) #list img,section:not([hidden]) #dl img')){const b=m.getBoundingClientRect();if(b.bottom<40||b.top>innerHeight-40||!m.complete){const c=cine.get(m);if(c)c.t=0;continue}avanza(m)}}
+// Con el dedo: el primer toque pasa escenas y el segundo abre. Con ratón: basta con ponerse encima.
+function activar(a){if(a===activo)return;if(activo){activo.classList.remove('viva');const m=activo.querySelector('img'),c=m&&cine.get(m);if(c&&mueve!=='todas'){m.src=c.o;if(c.x)c.n=+c.x[2]}}activo=a;const m=a&&a.querySelector('img');if(!m||!FOTO.test(m.src)){activo=null;return}if(dedo)a.classList.add('viva');avanza(m,true)}
+const vale=()=>FUERA&&mueve==='tocar';
+document.addEventListener('pointerdown',e=>{dedo=e.pointerType!=='mouse';const a=vale()&&dedo&&e.target.closest(TARJ);if(a){previo=a===activo;activar(a)}},true);
+document.addEventListener('pointerover',e=>{if(vale()&&e.pointerType==='mouse'){dedo=false;activar(e.target.closest(TARJ))}});
+document.addEventListener('click',e=>{const a=vale()&&dedo&&e.detail&&e.target.closest(TARJ);if(a&&a===activo&&!previo){previo=true;e.preventDefault();e.stopPropagation()}},true);
+setInterval(mover,700);
 // --- Descubrir ---------------------------------------------------------------
 // Las fuentes (webs con un servicio público de búsqueda) se leen de datos/fuentes.json, en el repositorio privado.
 let FU=[],DL=[],dmodo='para',dpag=0,dturno=0,dfila=Promise.resolve();const dcache=new Map();
@@ -706,7 +717,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='72e378d25a53';let nueva='';
+const VER='27cff5cd90ba';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
