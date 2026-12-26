@@ -230,7 +230,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   const meta = s => { const e = document.querySelector(s); return e ? clean(e.content || e.getAttribute('href')) : ''; };
   const pic = s => { try { const u = new URL(s, here); return s && u.protocol === 'https:' && u.href.length < 400 && !/\.(svg|gif)$/i.test(u.pathname) ? u.href : ''; } catch (e) { return ''; } };
   const time = d => d > 0 && isFinite(d) ? Math.floor(d / 60) + ':' + String(Math.round(d) % 60).padStart(2, '0') : '';
-  const VIDEO = /\/(videos?\/\d+|video-\w+|hd-\w+\/\w+)/;
+  const VIDEO = /\/(videos?\/\d+|video-\w+|hd-\w+\/\w+|\d{2,}-[^\/]+\.html$)/;
   let list = {};
   try { list = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
   for (const k in list) if (!(Date.now() - list[k].at < DAYS)) delete list[k];
@@ -263,7 +263,10 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
     const id = (new URL(k).pathname.match(/^\/videos?[\/-](\w+)/) || [])[1], v = list[k]; if (!v) return;
     const all = id ? (d.documentElement.innerHTML.replace(/\\\//g, '/').match(/(?:(?:https?:)?\/\/[\w.-]+)?\/embed\/[\w\/-]+/g) || []) : [];
     const ok = all.map(s => { try { const u = new URL(s, k); u.protocol = 'https:'; return u.hostname === new URL(k).hostname && u.pathname.split('/').includes(id) ? u.href : ''; } catch (e) { return ''; } }).filter(Boolean);
-    v.e = ok.sort((a, b) => b.split('/').length - a.split('/').length)[0] || v.e || '';
+    // Hay webs que enseñan el reproductor de otra en un marco: vale el más grande que no sea publicidad ni comentarios.
+    const frames = [...d.querySelectorAll('iframe')].map(f => { try { const u = new URL(['data-src', 'data-lazy-src', 'src'].map(n => f.getAttribute(n)).find(s => s && !/^(about|javascript|data):/.test(s)), k); if (u.protocol === 'http:') u.protocol = 'https:';
+      return u.protocol === 'https:' && u.href.length < 400 && !/(^|\.)(ads?\d*|banners?|google|doubleclick|disqus|facebook|twitter|recaptcha|cloudflare|exoclick|magsrv|juicyads|trafficjunky)/.test(u.hostname) && /embed|player|iframe|\/[ev]\/|video/i.test(u.pathname + u.search) ? [f.offsetWidth * f.offsetHeight || ['width', 'height'].reduce((n, a) => { const s = f.getAttribute(a) || ''; return n * (/%/.test(s) || !parseInt(s, 10) ? 400 : parseInt(s, 10)); }, 1), u.href] : null; } catch (e) { return null; } }).filter(Boolean).sort((a, b) => b[0] - a[0]);
+    v.e = ok.sort((a, b) => b.split('/').length - a.split('/').length)[0] || v.e || (frames[0] || [])[1] || '';
     const who = [...new Set([...d.querySelectorAll('a[href]')].filter(a => !a.closest('nav,header,footer') && /\/([a-z]*-?stars?|models?|actors?|performers?)\/[^\/]+/.test(a.getAttribute('href'))).map(a => clean(a.textContent).replace(/,/g, ' ')).filter(s => s && s.length < 40))];
     if (who.length && who.length < 9) v.a = who;
     const g = d.querySelector('meta[property="og:image"]'); v.i = v.i || pic(g && g.content);
@@ -542,7 +545,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.23.1',LECTOR='1.6.1';
+const APP='1.23.2',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -1072,7 +1075,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='b1096aec0f5d';let nueva='';
+const VER='8978b1c2b529';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
