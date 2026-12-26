@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Biblioteca</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#260d21">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Biblioteca">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#260d21;--card:#3b1833;--line:#6b3a5f;--ink:#fff1f3;--soft:#dfb5c8;--hot:#ff7657;--pink:#ffd3dc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line)}
+nav button{flex:1 1 auto;padding:10px 3px;font-size:15px;background:none;color:var(--soft)}
+nav [aria-current=page]{background:var(--card);color:var(--ink)}
+main>section{max-width:900px;margin:auto;padding:20px max(4vw,16px) 64px}
+h1{font-size:34px;line-height:1.05;margin:4px 0 18px}h2{font-size:21px;line-height:1.2;margin:32px 0 10px}p{margin:0 0 12px;max-width:65ch}
+button:disabled{opacity:.5}
+button,.go{font:500 16px/1.2 Outfit,system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.hot{background:var(--hot);color:#260d21;font-weight:700}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,select,textarea{font:16px/1.4 Outfit,system-ui,sans-serif;width:100%;min-height:44px;background:#1b0817;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:120px}label{display:block;margin:0 0 12px}
+#pick{background:var(--pink);color:#260d21;border-radius:18px;padding:22px;margin-bottom:20px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+#pick b{font-size:25px;line-height:1.15;display:block;overflow-wrap:anywhere}#pick button{background:#260d21;color:#fff1f3}
+.row{display:flex;flex-wrap:wrap;gap:8px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+ul{list-style:none;margin:0;padding:0}
+#sites li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+#list a{color:var(--ink);text-decoration:none;padding:6px 0;overflow-wrap:anywhere}small{display:block;color:var(--soft);font-size:14px}
+#auto button small{display:inline;margin-left:6px}
+#mine li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}#stars li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-bottom:8px}
+#mine li>button:first-child,#stars li>button:first-child{justify-content:space-between;gap:10px;text-align:left}
+ol{padding-left:22px}ol li{margin-bottom:12px}
+pre{max-height:150px;overflow:auto;background:#1b0817;border-radius:10px;padding:12px;font-size:13px}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(92vw,440px);max-height:85vh}dialog::backdrop{background:#0009}
+dialog button{background:var(--bg)}dialog .hot{background:var(--hot)}dialog h2{margin-top:0;overflow-wrap:anywhere}
+#ch label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}#ch input{width:22px;min-height:22px;accent-color:var(--hot)}
+#st{max-width:1240px;margin:10px auto 0;padding:0 max(4vw,16px);color:var(--soft);font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:440px;background:var(--ink);color:#260d21;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+#toast button{background:#260d21;color:#fff1f3}
+@media(min-width:740px){
+main>section{max-width:1240px;padding-top:32px}nav{justify-content:center}nav button{flex:0 1 150px;font-size:16px}h1{font-size:44px}
+#lib{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+#side{position:sticky;top:84px}#pick{min-height:280px}#pick b{font-size:30px}
+#mine,#sites,#stars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#mine li,#sites li,#stars li{margin:0;align-content:start}
+#s-importar ol,#s-importar pre,#s-importar textarea{max-width:760px}}
+nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#toast{bottom:calc(20px + env(safe-area-inset-bottom))}#ghon p{margin-bottom:10px}
+</style></head><body>
+<nav aria-label="Secciones"><button data-tab="videos">Videos</button><button data-tab="playlists">Playlists</button><button data-tab="actores">Actores</button><button data-tab="buscar">Buscar</button><button data-tab="importar">Añadir</button></nav>
+<main>
+<p id="st" role="status">Abriendo tu lista…</p>
+<section id="s-videos">
+<h1 id="ttl">Mi videoteca</h1>
+<div id="empty" hidden><p>Aún no hay videos. Pega un enlace de cualquier web o importa tu lista de favoritos.</p><button class="hot" data-tab="importar">Añadir videos</button></div>
+<div id="lib"><div id="side">
+<div id="pick"><div aria-live="polite"><b id="pt"></b><span id="pd"></span></div><div class="row"><a class="go hot" id="po" target="_blank" rel="noopener noreferrer">Abrir video</a><button id="again">Otro al azar</button></div></div>
+<input id="q" type="search" placeholder="Buscar título o etiqueta" aria-label="Buscar">
+<div class="two"><select id="dur" aria-label="Duración"><option value="">Duración<option value="s">Menos de 10 min<option value="m">De 10 a 30 min<option value="l">Más de 30 min<option value="x">Sin duración</select>
+<select id="sort" aria-label="Orden"><option value="new">Orden<option value="az">Título A-Z<option value="short">Más cortos<option value="long">Más largos</select></div>
+<select id="site" aria-label="Sitio" style="margin-bottom:14px"></select>
+<div class="row"><button id="clear" hidden></button></div>
+</div><div><p id="count" role="status"></p><ul id="list"></ul><button id="more" hidden>Mostrar más</button>
+</div></div></section>
+<section id="s-playlists" hidden>
+<h1>Playlists</h1><button class="hot" id="newp">Crear playlist</button>
+<h2>Las tuyas</h2><p id="nop">Todavía no has creado ninguna.</p><ul id="mine"></ul>
+<h2>Temas</h2><p>Los escribes en «Opciones» de cada video.</p><div class="row" id="temas"></div>
+<h2>Automáticas</h2><p>Salen de las etiquetas y palabras que más se repiten en tus videos.</p><div class="row" id="auto"></div>
+</section>
+<section id="s-actores" hidden>
+<h1>Actores favoritos</h1><p>Los actores de tus videos entran aquí solos. Quita con la ✕ los que no quieras: no volverán a aparecer.</p><input id="aq" type="search" placeholder="Buscar actor" aria-label="Buscar actor">
+<p id="noa" style="margin-top:12px">Aún no hay actores. Importa videos con sus detalles, escribe los nombres en «Opciones» de un video o añade uno aquí abajo.</p>
+<ul id="stars" style="margin-top:14px"></ul>
+<h2>Añadir un actor</h2><label>Nombre del actor<input id="na" maxlength="60"></label><button class="hot" id="nab">Añadir actor</button>
+</section>
+<section id="s-buscar" hidden>
+<h1>Buscar en tus sitios</h1>
+<input id="wq" type="search" placeholder="Qué quieres encontrar" aria-label="Buscar en tus sitios">
+<p style="margin-top:12px">Escribe y elige un sitio. Se abren los resultados de Google de esa web.</p><ul id="sites"></ul>
+<h2>Añadir un sitio</h2><label>Dirección de la web<input id="ns" inputmode="url" autocapitalize="off" placeholder="ejemplo.com"></label><button class="hot" id="nsb">Añadir sitio</button><p id="nse" role="status"></p>
+</section>
+<section id="s-importar" hidden>
+<div id="ghoff"><h1>Conectar tu lista</h1>
+<p>Tu lista se guarda en tu repositorio privado de GitHub. La clave se queda en este navegador y solo se envía a GitHub.</p>
+<form id="ghf"><label>Repositorio privado<input id="ghr" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="usuario/repositorio"></label>
+<label>Clave de acceso<input id="ght" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…"></label>
+<button class="hot">Conectar</button></form><p id="ghe" role="alert" style="margin-top:10px"></p></div>
+<div id="ghon" hidden><p id="ghn"></p><div class="row" style="margin-bottom:28px"><button id="ghx">Desconectar y borrar de este dispositivo</button></div></div>
+<h1>Añadir videos</h1>
+<label for="paste">Pega uno o varios enlaces de cualquier web, o la lista que copió un atajo</label><textarea id="paste" autocapitalize="off" spellcheck="false" placeholder="https://"></textarea>
+<div class="row" style="margin-top:8px"><button class="hot" id="imp">Añadir a mi videoteca</button></div>
+<p id="res" role="status" style="margin-top:12px"></p>
+<h2>Exportar tus favoritos de una web</h2>
+<p>Un marcador lee tu página de favoritos con la sesión que ya tienes abierta. Sirve en iPhone, iPad y ordenador.</p>
+<ol><li>Copia el código del marcador.</li>
+<li>En Safari, guarda cualquier página como marcador con el nombre «Exportar favoritos».</li>
+<li>Abre tus marcadores, edita el que acabas de crear, borra su dirección y pega el código.</li>
+<li>Inicia sesión en la web y abre la primera página de tus favoritos.</li>
+<li>Abre los marcadores y toca «Exportar favoritos». Cuando termine, toca Copiar.</li>
+<li>Vuelve aquí, pega la lista arriba y añádela.</li></ol>
+<div class="row"><button class="hot" id="ccm">Copiar código del marcador</button></div>
+<h2>Otra opción: un atajo de iPhone</h2><p>Lee tu lista de favoritos con tu sesión de Safari. Se prepara una vez.</p>
+<ol>
+<li>En Ajustes, busca Atajos, entra en Avanzado y activa «Permitir ejecutar scripts».</li>
+<li>Copia el código de aquí abajo.</li>
+<li>En la app Atajos, crea uno nuevo llamado «Leer favoritos».</li>
+<li>Añade la acción «Ejecutar JavaScript en página web». Borra el código de ejemplo y pega el tuyo. Toca «Página web», que sale apagado, y elige «Entrada del atajo».</li>
+<li>Añade debajo «Copiar al portapapeles» y, después, «Mostrar notificación» con el texto «Lista copiada».</li>
+<li>En los detalles del atajo, activa «Mostrar en la hoja para compartir». Arriba, deja que reciba solo páginas web de Safari.</li>
+</ol>
+<div class="row"><button class="hot" id="cc">Copiar código</button></div><pre id="codeview" tabindex="0"></pre>
+<h2>Guardar un video de cualquier web</h2>
+<p>Duplica el atajo anterior, llámalo «Guardar video» y cambia su código por este. Con un video abierto en Safari, toca Compartir, elige el atajo y pega aquí el resultado. Hazlo de uno en uno: cada copia sustituye a la anterior.</p>
+<div class="row"><button class="hot" id="cc1">Copiar código de guardar</button></div>
+<h2>Cómo usar el atajo de favoritos</h2>
+<ol><li>En Safari, inicia sesión y abre la primera página de tus favoritos.</li><li>Toca Compartir y elige «Leer favoritos». Verás un recuadro en la página: primero lee todas las páginas y luego los actores y detalles de cada video. Al terminar, toca Copiar.</li><li>Vuelve aquí y pega la lista. Solo se suman los videos nuevos.</li></ol>
+<h2>Copia de seguridad</h2><p>La lista se guarda en tu repositorio privado y se ve en todos los dispositivos que conectes. Para tener una copia aparte, guarda el texto en Notas; para recuperarla, pégalo en el cuadro de arriba. «Borrar todo» la borra en todos los dispositivos.</p>
+<div class="row"><button id="bk">Copiar mi videoteca</button><button id="wipe">Borrar todo</button></div>
+<textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
+</section></main>
+<dialog id="dv"><h2>Editar video</h2><label>Título<input id="et"></label><label>Etiquetas, separadas por comas<input id="eg" autocapitalize="off"></label><label>Actores, separados por comas<input id="ea"></label><label>Temas, separados por comas<input id="ec"></label><div id="ch"></div><div class="row" style="margin-top:14px"><button class="hot" id="dvok">Listo</button><button id="del">Quitar video</button></div></dialog>
+<dialog id="dp"><h2>Playlist</h2><label>Nombre<input id="pn" maxlength="60"></label><label>Palabras para llenarla sola (opcional, separadas por comas)<input id="pw" autocapitalize="off"></label><p id="pe" role="alert"></p><div class="row"><button class="hot" id="psave">Guardar</button><button id="pcancel">Cancelar</button><button id="pdel">Eliminar</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+<script type="text/plain" id="codem">(() => {
+  const old = document.getElementById('vt-export'); if (old) old.remove();
+  const el = (t, s, x) => { const e = document.createElement(t); e.style.cssText = s; if (x) e.textContent = x; return e; };
+  const btn = 'font:700 16px system-ui;padding:12px 18px;margin:10px 8px 0 0;border:0;border-radius:10px;background:#ff7657;color:#260d21';
+  const box = el('div', 'position:fixed;z-index:2147483647;left:12px;right:12px;top:12px;max-width:520px;margin:auto;padding:18px;border-radius:14px;background:#260d21;color:#fff1f3;font:16px system-ui;text-align:left');
+  box.id = 'vt-export';
+  const msg = el('div', 'margin-bottom:10px', 'Leyendo tus favoritos. No cierres esta página.');
+  box.append(msg); document.body.append(box);
+  let total = 0, clues = [];
+  const progress = (p, n) => { msg.textContent = 'Leyendo página ' + (p + 1) + '. Llevas ' + n + ' videos. No cierres esta página.'; };
+  const finished = (p, c) => { total = p; clues = c; };
+  let text = '', stop = false;
+  const stopped = () => stop || !box.isConnected;
+  const note = el('div', 'margin-top:10px');
+  const details = (n, all, apply, end) => {
+    text = apply;
+    note.textContent = end ? (n === all ? 'Actores y detalles leídos. Ya puedes copiar.' : 'He podido leer los detalles de ' + n + ' de ' + all + '. Ya puedes copiar.')
+      : 'Leyendo actores y detalles: ' + n + ' de ' + all + '. Espera, o copia ya lo que hay.';
+  };
+  const completion = out => {
+    text = () => out;
+    if (typeof firstPage === 'function') firstPage(out);
+    const n = out.split('\n').filter(l => /\thttps?:/.test(l) && l[0] !== '#').length;
+    msg.textContent = n ? n + ' videos encontrados en ' + total + (total === 1 ? ' página.' : ' páginas.') + (out.includes('#siguiente') ? ' Faltan páginas: la app te dirá por dónde seguir.' : '') : out;
+    const ta = el('textarea', 'width:100%;height:110px;box-sizing:border-box;font:13px monospace;background:#fff;color:#000'); ta.value = out.slice(0, 2000); ta.readOnly = true;
+    const c = el('button', btn, 'Copiar'), x = el('button', btn, 'Cerrar');
+    c.onclick = async () => { try { await navigator.clipboard.writeText(text()); } catch (e) { ta.value = text(); ta.focus(); ta.select(); document.execCommand('copy'); } c.textContent = 'Copiado'; };
+    x.onclick = () => { stop = true; box.remove(); };
+    if (n) box.append(ta, note, c);
+    if (total === 1) box.append(el('div', 'margin-top:12px;font-size:13px;overflow-wrap:anywhere', 'Solo he leído una página. Si tienes más, haz una captura de este recuadro. Pistas: ' + (clues.join(' | ') || 'no hay enlaces de página') + ' | ' + location.pathname + location.search));
+    box.append(x);
+  };
+  READER
+})();</script>
+<script type="text/plain" id="code1">(() => {
+  const m = s => { const e = document.querySelector(s); return e ? (e.content || e.getAttribute('href') || '') : ''; };
+  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+  const v = document.querySelector('video');
+  let d = parseInt(m('meta[property="og:video:duration"],meta[property="video:duration"]'), 10) || (v && isFinite(v.duration) ? Math.round(v.duration) : 0);
+  const time = d ? Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') : '';
+  const pick = re => [...new Set([...document.querySelectorAll('a[href]')].filter(a => re.test(a.pathname)).map(a => clean(a.textContent).replace(/,/g, ' ')).filter(s => s && s.length < 40))].slice(0, 20).join(',');
+  completion([clean(m('meta[property="og:title"]') || document.title), time, location.href.split('#')[0], pick(/\/(tags?|categor\w+|cat)\/[^/]+/), pick(/\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/)].join('\t'));
+})();</script>
+<script type="text/plain" id="code">(async () => {
+  const videos = new Map(), seen = new Set(), start = Date.now();
+  let doc = document, url = location.href, next = '';
+  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+  const path = (a, base) => {
+    try {
+      const h = new URL(a.getAttribute('href'), base);
+      return h.origin === location.origin && /\/(videos?\/\d+|video-\w+)/.test(h.pathname) ? h.origin + h.pathname : '';
+    } catch (e) { return ''; }
+  };
+  const result = () => {
+    const rows = [...videos].map(([k, v]) => [v.title, v.time, k, [...v.tags].join(','), [...v.stars].join(',')].join('\t'));
+    if (next) rows.push('#siguiente\t' + next);
+    return rows.join('\n') || 'No se encontraron videos en ' + location.hostname;
+  };
+  const origin = location.href.split('#')[0], here = new URL(origin);
+  const param = ['page', 'p', 'pg', 'pagina'].find(k => /^\d+$/.test(here.searchParams.get(k) || ''));
+  const tail = here.pathname.match(/\/(\d{1,3})\/?$/);
+  const from = param ? +here.searchParams.get(param) : tail ? +tail[1] : 1;
+  // Direcciones posibles de la página n cuando no hay un botón «siguiente» que sirva.
+  const ways = [
+    n => { const u = new URL(origin); u.searchParams.set(param || 'page', n); return u.href; },
+    n => { const u = new URL(origin); u.pathname = (tail ? u.pathname.slice(0, tail.index) : u.pathname.replace(/\/$/, '')) + '/' + n + '/'; return u.href; },
+    n => { const u = new URL(origin); u.pathname = (tail ? u.pathname.slice(0, tail.index) : u.pathname.replace(/\/$/, '')) + '/page/' + n + '/'; return u.href; },
+    n => { const u = new URL(origin); u.searchParams.set('p', n); return u.href; }
+  ];
+  const load = async u => {
+    await new Promise(r => setTimeout(r, 400));
+    const r = await fetch(u, AbortSignal.timeout ? { signal: AbortSignal.timeout(20000), credentials: 'include' } : { credentials: 'include' });
+    return r.ok ? new DOMParser().parseFromString(await r.text(), 'text/html') : null;
+  };
+  let pages = 0, way = -1, linked = false;
+  const fresh = d => [...d.querySelectorAll('a[href]')].some(a => { const k = path(a, origin); return k && !videos.has(k); });
+  try {
+    while (url && pages < 300) {
+      if (pages) {
+        if (Date.now() - start > 600000) { next = url; break; }
+        let d = null;
+        if (url !== 'guess') { seen.add(url); d = await load(url); if (d && !fresh(d)) d = null; }
+        if (!d) {
+          const n = from + pages, tries = way >= 0 ? [way] : ways.map((_, k) => k);
+          for (const k of tries) {
+            const u = ways[k](n);
+            if (seen.has(u)) continue;
+            seen.add(u);
+            const t = await load(u).catch(() => null);
+            if (t && fresh(t)) { d = t; url = u; way = k; break; }
+          }
+        }
+        if (!d) break;
+        doc = d;
+      } else { url = origin; seen.add(url); }
+      pages++;
+      for (const a of doc.querySelectorAll('a[href]')) {
+        const key = path(a, url);
+        if (!key) continue;
+        let box = a;
+        for (let i = 0; i < 4 && box.parentElement; i++) {
+          const up = box.parentElement;
+          if ([...up.querySelectorAll('a[href]')].some(b => { const p = path(b, url); return p && p !== key; })) break;
+          if (up.tagName === 'BODY') break;
+          box = up;
+        }
+        const text = clean(a.textContent), img = a.querySelector('img');
+        const title = [a.title, img && img.alt, text.replace(/\d+(:\d\d)+/g, '')].map(clean).sort((p, q) => q.length - p.length)[0];
+        const time = [...box.querySelectorAll('*')].filter(e => !e.children.length).map(e => clean(e.textContent)).find(s => /^\d+(:\d\d)+$/.test(s))
+          || (clean(box.textContent).match(/(?:^|\s)(\d+(:\d\d)+)/) || ['', ''])[1];
+        const v = videos.get(key) || { title: '', time: '', tags: new Set(), stars: new Set() };
+        if (title.length > v.title.length) v.title = title;
+        v.time = v.time || time;
+        for (const t of box.querySelectorAll('a[href*="tag"],a[href*="categor"],a[href*="star"],a[href*="model"]'))
+          if (!path(t, url) && clean(t.textContent)) (/star|model/.test(t.getAttribute('href')) ? v.stars : v.tags).add(clean(t.textContent).replace(/,/g, ' '));
+        videos.set(key, v);
+      }
+      const links = [...doc.querySelectorAll('a[href]')].filter(a => !path(a, url));
+      const label = a => clean(a.textContent || a.title || a.getAttribute('aria-label')).toLowerCase();
+      const n = doc.querySelector('a[rel~=next],link[rel~=next],a.next,.next a')
+        || links.find(a => /^(next|next page|siguiente|página siguiente)\s*[>›»→]*$|^[>›→]$/.test(label(a)))
+        || links.find(a => label(a) === String(from + pages));
+let to = '';
+      try { const t = new URL(n.getAttribute('href'), url); t.hash = ''; if (t.origin === location.origin && !seen.has(t.href)) to = t.href; } catch (e) {}
+      if (typeof progress === 'function') progress(pages, videos.size);
+      if (to) linked = true;
+      const more = links.some(a => /^\d{1,3}$/.test(label(a)) && +label(a) > from + pages - 1);
+      url = to || (!linked || more ? 'guess' : '');
+      if (pages === 1 && typeof firstPage === 'function') { next = to; firstPage(result()); next = ''; }
+    }
+  } catch (e) { next = url === 'guess' ? '' : url; }
+  if (typeof finished === 'function') finished(pages, [...new Set([...document.querySelectorAll('a[href]')].filter(a => !path(a, origin) && /^(\d{1,3}|next|siguiente|[>›»→])$/i.test(clean(a.textContent))).map(a => clean(a.textContent) + ' = ' + a.getAttribute('href')))].slice(0, 5));
+  completion(result());
+  if (typeof details !== 'function' || !videos.size) return;
+  // Segunda vuelta: abre la página de cada video para leer actores, etiquetas y duración.
+  const list = [...videos], info = new Map(); let at = 0, bad = 0;
+  const words = (d, re) => [...new Set([...d.querySelectorAll('a[href]')].filter(a => {
+    try { return !a.closest('nav,header,footer') && re.test(new URL(a.getAttribute('href'), origin).pathname); } catch (e) { return false; }
+  }).map(a => clean(a.textContent).replace(/,/g, ' ')).filter(s => s && s.length < 40))].slice(0, 25);
+  const read = d => {
+    const o = { stars: words(d, /\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/), tags: words(d, /\/(tags?|categor\w+|cat)\/[^/]+/), secs: 0 };
+    for (const s of d.querySelectorAll('script[type="application/ld+json"]')) try {
+      const j = JSON.parse(s.textContent);
+      for (const v of [].concat(j['@graph'] || j)) {
+        if (!/Video/.test(v['@type'])) continue;
+        const t = String(v.duration || '').match(/^P?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+        if (t) o.secs = (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0);
+        for (const x of [].concat(v.actor || [])) { const n = clean(x.name || (typeof x === 'string' ? x : '')); if (n && !o.stars.includes(n)) o.stars.push(n); }
+      }
+    } catch (e) {}
+    const m = d.querySelector('meta[property="og:video:duration"],meta[property="video:duration"]');
+    o.secs = o.secs || (m && parseInt(m.content, 10)) || 0;
+    return o;
+  };
+  const apply = () => {
+    const count = {}; for (const o of info.values()) for (const w of new Set([...o.stars, ...o.tags])) count[w] = (count[w] || 0) + 1;
+    // Lo que sale en casi todas las páginas es menú de la web, no información del video.
+    const ok = w => info.size < 5 || count[w] < info.size * 0.9;
+    for (const [k, v] of list) { const o = info.get(k); if (!o) continue;
+      o.stars.filter(ok).forEach(x => v.stars.add(x)); o.tags.filter(ok).forEach(x => v.tags.add(x));
+      if (!v.time && o.secs) v.time = Math.floor(o.secs / 60) + ':' + String(o.secs % 60).padStart(2, '0'); }
+    return result();
+  };
+  await Promise.all([1, 2, 3].map(async () => {
+    while (at < list.length && bad < 8 && !stopped()) {
+      const [k] = list[at++], d = await load(k).catch(() => null);
+      if (d) { info.set(k, read(d)); bad = 0; } else bad++;
+      details(info.size, list.length, apply, false);
+    }
+  }));
+  details(info.size, list.length, apply, true);
+})();</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const fresh=()=>({f:[],nf:[],v:[],p:[],gone:[],s:[],e:1});
+let base={},S=fresh(),scope=null,limit=60,cur=null,editing=null,undo=null,timer,saveOk=true;
+const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u);
+const tidy=d=>({v:(Array.isArray(d.v)?d.v:[]).filter(x=>x&&okUrl(x.u)).map(x=>({u:x.u,t:String(x.t||x.u),d:+x.d||0,o:+x.o||0,g:(Array.isArray(x.g)?x.g:[]).map(String),a:(Array.isArray(x.a)?x.a:[]).map(String),c:(Array.isArray(x.c)?x.c:[]).map(String)})),
+ p:(Array.isArray(d.p)?d.p:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),n:String(x.n||'Playlist'),w:(Array.isArray(x.w)?x.w:[]).map(String),i:Array.isArray(x.i)?x.i:[],x:Array.isArray(x.x)?x.x:[]})),gone:Array.isArray(d.gone)?d.gone:[],f:Array.isArray(d.f)?d.f.map(String):[],nf:Array.isArray(d.nf)?d.nf.map(String):[],s:Array.isArray(d.s)?d.s.map(String):[],e:1});
+const host=u=>{try{return new URL(u).hostname.replace(/^(www|m|es)\./,'')}catch(e){return''}};
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);S=tidy(d);base=d.b||{}}}catch(e){}
+const number=()=>{let m=S.v.reduce((a,v)=>Math.max(a,v.o||0),0);for(const v of S.v)if(!v.o)v.o=++m};number();S.v.sort((a,b)=>a.o-b.o||(a.u<b.u?-1:1));
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,b:base}));saveOk=true}catch(e){saveOk=false}};
+// Todo actor detectado entra en favoritos, salvo los que se hayan quitado con la X (nf).
+function autoFav(){const no=new Set(S.nf),m=new Map();for(const n of[...S.f,...S.v.flatMap(v=>v.a)]){const k=norm(n).trim();if(k&&!no.has(k)&&!m.has(k))m.set(k,n)}
+ if(m.size!==S.f.length||S.f.some(n=>m.get(norm(n).trim())!==n))S.f=[...m.values()].sort()}
+autoFav();
+const save=()=>{number();autoFav();keep();queue()};
+const secs=s=>s?s.split(':').reduce((a,b)=>a*60+ +b,0):0;
+const fmt=d=>{if(!d)return'';const h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=String(d%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
+const hc=new WeakMap(),hay=v=>{const c=hc.get(v);if(c&&c.t===v.t&&c.g===v.g&&c.a===v.a&&c.c===v.c)return c.h;const h=' '+norm([v.t,...v.g,...v.a,...v.c].join(' | ')).replace(/[^\p{L}\p{N}]+/gu,' ')+' ';hc.set(v,{t:v.t,g:v.g,a:v.a,c:v.c,h});return h};
+const has=(v,w)=>{const k=norm(w).replace(/[^\p{L}\p{N}]+/gu,' ').trim();return!!k&&hay(v).includes(' '+k+' ')};
+const inP=(v,p)=>!p.x.includes(v.u)&&(p.i.includes(v.u)||p.w.some(w=>has(v,w)));
+const inScope=v=>{if(!scope)return true;if(scope.w)return has(v,scope.w);const p=S.p.find(p=>p.id===scope.id);return!!p&&inP(v,p)};
+const visible=()=>{const q=norm($('q').value).split(/\s+/).filter(Boolean),d=$('dur').value,o=$('sort').value;
+ const r=S.v.filter(v=>inScope(v)&&(!$('site').value||host(v.u)===$('site').value)&&q.every(w=>hay(v).includes(w))&&(!d||(d==='x'?!v.d:v.d>0&&(d==='s'?v.d<600:d==='m'?v.d>=600&&v.d<=1800:v.d>1800))));
+ if(o==='az')r.sort((a,b)=>a.t.localeCompare(b.t,'es'));if(o==='short')r.sort((a,b)=>(a.d||1e9)-(b.d||1e9));if(o==='long')r.sort((a,b)=>b.d-a.d);return r};
+let picked=null;
+function pick(r){const c=r.length>1?r.filter(v=>v!==picked):r;picked=c[Math.floor(Math.random()*c.length)]||null;showPick()}
+function showPick(){$('pt').textContent=picked?picked.t:'Nada coincide con estos filtros';$('pd').textContent=picked?[host(picked.u),fmt(picked.d)].filter(Boolean).join(' · '):'';$('po').hidden=$('again').hidden=!picked;if(picked)$('po').href=picked.u}
+function draw(){const r=visible(),n=S.v.length;$('empty').hidden=!!n;$('lib').hidden=!n;
+ const p=scope&&scope.id&&S.p.find(p=>p.id===scope.id);$('ttl').textContent=scope?(scope.w||(p&&p.n)||'Playlist'):'Mi videoteca';
+ $('clear').hidden=!scope;$('clear').textContent='Ver todos los videos';
+ if(!r.includes(picked))pick(r);else showPick();
+ $('count').textContent=r.length+(r.length===1?' video':' videos');
+ $('list').innerHTML=r.slice(0,limit).map(v=>`<li><a href="${esc(v.u)}" target="_blank" rel="noopener noreferrer">${esc(v.t)}<small>${esc([host(v.u),fmt(v.d),...v.a,...v.c,...v.g.slice(0,4)].filter(Boolean).join(' · '))}</small></a><button data-v="${S.v.indexOf(v)}" aria-label="Opciones de ${esc(v.t)}">Opciones</button></li>`).join('');
+ $('more').hidden=r.length<=limit}
+const STOP=new Set('para como pero este esta estos estas con por los las una uno unos unas del que sus the and for with from his her him your you this that are was our out off into gets get got video videos full free part new hot'.split(' '));
+function lists(){$('nop').hidden=!!S.p.length;
+ $('mine').innerHTML=S.p.map(p=>`<li><button data-open="${esc(p.id)}"><span>${esc(p.n)}</span><small>${S.v.filter(v=>inP(v,p)).length}</small></button><button data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.n)}">Editar</button></li>`).join('');
+ const c=new Map();for(const v of S.v){const seen=new Set();for(const g of v.g)seen.add(norm(g).trim());for(const w of v.t.toLowerCase().split(/[^\p{L}\p{N}]+/u))if(w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w))seen.add(norm(w));for(const w of seen)if(w)c.set(w,(c.get(w)||0)+1)}
+ const top=[...c].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,30);
+ $('auto').innerHTML=top.map(([w])=>`<button data-w="${esc(w)}">${esc(w)} <small>${S.v.filter(v=>has(v,w)).length}</small></button>`).join('')||'<p>Aparecerán cuando importes videos.</p>'}
+function sites(){const c={};for(const v of S.v)c[host(v.u)]=(c[host(v.u)]||0)+1;const o=$('site').value;
+ $('site').innerHTML='<option value="">Todos los sitios</option>'+Object.keys(c).sort().map(s=>`<option value="${esc(s)}">${esc(s)} (${c[s]})</option>`).join('');$('site').value=c[o]?o:'';look()}
+function look(){const q=$('wq').value.trim();$('sites').innerHTML=S.s.map(s=>`<li><a class="go" target="_blank" rel="noopener noreferrer" href="${esc(q?'https://www.google.com/search?q='+encodeURIComponent('site:'+s+' '+q):'https://'+s)}">${esc((q?'Buscar en ':'Abrir ')+s)}</a><button data-s="${esc(s)}" aria-label="Quitar ${esc(s)}">Quitar</button></li>`).join('')}
+function temas(){const c=new Map();for(const v of S.v)for(const t of v.c)c.set(t,(c.get(t)||0)+1);
+ $('temas').innerHTML=[...c].sort((a,b)=>b[1]-a[1]).map(([t])=>`<button data-w="${esc(t)}">${esc(t)} <small>${S.v.filter(v=>has(v,t)).length}</small></button>`).join('')}
+function stars(){const q=norm($('aq').value).trim(),L=S.f.map(n=>({n,c:S.v.filter(v=>has(v,n)).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
+ $('noa').hidden=!!L.length;$('stars').innerHTML=L.filter(x=>norm(x.n).includes(q)).slice(0,300).map(x=>`<li><button data-w="${esc(x.n)}"><span>${esc(x.n)}</span><small>${x.c}</small></button><button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></li>`).join('')}
+const all=()=>{sites();draw();lists();stars();temas()};
+function tab(t){for(const s of['videos','playlists','actores','buscar','importar'])$('s-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const change=(m,f)=>{const old=JSON.stringify(S);f();save();all();toast(saveOk||live?m:m+', pero no se pudo guardar en este dispositivo',()=>{S=JSON.parse(old);save();all()})};
+const open=s=>{scope=s;limit=60;$('q').value='';$('dur').value='';$('site').value='';picked=null;draw();tab('videos')};
+function read(txt){const out=[];let next='';for(const l of txt.split(/\r?\n/)){const f=l.split('\t');if(f[0]==='#siguiente'){next=okUrl(f[1]||'')?f[1]:'';continue}
+ const m=l.match(/https?:\/\/[^\s]+/);if(!m)continue;const u=m[0],i=f.indexOf(u);let t=i>0?f[0].trim():l.replace(u,'').trim();
+ if(!t){const s=u.split(/[?#]/)[0].split('/').filter(Boolean).pop();try{t=decodeURIComponent(s)}catch(e){t=s}t=t.replace(/[-_]+/g,' ')}
+ const time=(i>1?f[1]:l.replace(u,'')).match(/\d+(:\d\d)+/);out.push({u,t,d:secs(time&&time[0]),g:i>0&&f[i+1]?f[i+1].split(',').map(s=>s.trim()).filter(Boolean):[],a:i>0&&f[i+2]?f[i+2].split(',').map(s=>s.trim()).filter(Boolean):[],c:[]})}return{out,next}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.tab)tab(D.tab);if(D.s)change('Sitio quitado',()=>{S.s=S.s.filter(s=>s!==D.s)});
+ if(D.open)open({id:D.open});if(D.w)open({w:D.w});if(D.mk)form(null,D.mk);if(D.nofav){const k=norm(D.nofav).trim();change('Actor quitado',()=>{S.f=S.f.filter(n=>norm(n).trim()!==k);S.nf=[...new Set([...S.nf,k])]})}if(D.edit)form(S.p.find(p=>p.id===D.edit));
+ if(D.v!==undefined){cur=S.v[+D.v];$('et').value=cur.t;$('eg').value=cur.g.join(', ');$('ea').value=cur.a.join(', ');$('ec').value=cur.c.join(', ');$('ch').innerHTML=S.p.map(p=>`<label><input type="checkbox" value="${esc(p.id)}" ${inP(cur,p)?'checked':''}>${esc(p.n)}</label>`).join('')||'<p>Crea una playlist para poder añadirlo.</p>';$('dv').showModal()}});
+$('ch').addEventListener('change',e=>{const p=S.p.find(p=>p.id===e.target.value);if(!p)return;p.i=p.i.filter(u=>u!==cur.u);p.x=p.x.filter(u=>u!==cur.u);if(e.target.checked)p.i.push(cur.u);else if(p.w.some(w=>has(cur,w)))p.x.push(cur.u);save();all()});
+$('dvok').onclick=()=>{$('dv').close();const t=$('et').value.trim()||cur.t,g=$('eg').value.split(',').map(s=>s.trim()).filter(Boolean);const [a,c]=['ea','ec'].map(i=>$(i).value.split(',').map(s=>s.trim()).filter(Boolean));if(t!==cur.t||g.join()!==cur.g.join()||a.join()!==cur.a.join()||c.join()!==cur.c.join())change('Video guardado',()=>{cur.c=c;cur.t=t;cur.g=g;cur.a=a})};
+$('wq').addEventListener('input',look);$('aq').addEventListener('input',stars);
+$('nab').onclick=()=>{const n=$('na').value.replace(/,/g,' ').trim();if(!n)return;$('na').value='';const k=norm(n).trim();if(S.f.some(x=>norm(x).trim()===k))toast('Ya está en favoritos');else change('Actor añadido',()=>{S.nf=S.nf.filter(x=>x!==k);S.f.push(n)})};
+$('nsb').onclick=()=>{const x=$('ns').value.trim(),s=host(/^https?:/i.test(x)?x:'https://'+x);if(!s.includes('.')){$('nse').textContent='Escribe una dirección como ejemplo.com.';return}$('ns').value='';$('nse').textContent='';if(!S.s.includes(s))change('Sitio añadido',()=>{S.s.push(s)})};
+$('del').onclick=()=>{$('dv').close();change('Video quitado',()=>{S.gone.push(cur.u);S.v=S.v.filter(v=>v.u!==cur.u)})};
+function form(p,n=''){editing=p||null;$('pn').value=p?p.n:n;$('pw').value=p?p.w.join(', '):n;$('pe').textContent='';$('pdel').hidden=!p;$('dp').showModal()}
+$('newp').onclick=()=>form();$('pcancel').onclick=()=>$('dp').close();
+$('psave').onclick=()=>{const n=$('pn').value.trim(),w=$('pw').value.split(',').map(s=>s.trim()).filter(Boolean);if(!n){$('pe').textContent='Ponle un nombre.';return}$('dp').close();change('Playlist guardada',()=>{if(editing){editing.n=n;editing.w=w}else S.p.push({id:Date.now().toString(36),n,w,i:[],x:[]})})};
+$('pdel').onclick=()=>{$('dp').close();change('Playlist eliminada',()=>{S.p=S.p.filter(p=>p!==editing);if(scope&&scope.id===editing.id)scope=null})};
+$('toast').children[1].onclick=()=>{if(undo)undo();$('toast').hidden=true};
+$('again').onclick=()=>pick(visible());$('clear').onclick=()=>open(null);$('more').onclick=()=>{limit+=60;draw()};
+for(const i of['q','dur','sort','site'])$(i).addEventListener('input',()=>{limit=60;draw()});
+$('imp').onclick=()=>importar($('paste').value.trim());
+// Una lista larga bloquea el cuadro de texto: se importa sin mostrarla.
+$('paste').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&t.length>8000){e.preventDefault();importar(t.trim())}});
+function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la lista.';return}
+ let b=null;if(txt[0]==='{')try{b=tidy(JSON.parse(txt))}catch(e){R.textContent='La copia está incompleta o dañada.';return}
+ const r=b?{out:b.v,next:''}:read(txt);if(!r.out.length&&!(b&&b.p.length)){R.textContent='No hay enlaces de videos en ese texto. Dice: '+txt.slice(0,120);return}
+ let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
+  if(b){S.nf=[...new Set([...S.nf,...b.nf])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
+ $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
+ if(r.next){const a=document.createElement('a');a.href=r.next;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir donde se quedó';a.style.color='var(--hot)';R.append(' Faltan páginas: abre la siguiente y repite la exportación. ',a)}}
+var copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok);return true}catch(e){toast('No se pudo copiar solo. Selecciona el texto y cópialo.');return false}};
+const mk='javascript:'+encodeURIComponent($('codem').textContent.replace('READER',()=>$('code').textContent));
+const atajo='(() => {\n  let told = false;\n  const done = completion, firstPage = x => { if (!told) { told = true; done(x); } };\n'+$('codem').textContent.replace('READER',()=>$('code').textContent)+'\n})();';
+$('codeview').textContent=atajo;$('cc').onclick=()=>copy(atajo,'Código copiado');
+$('ccm').onclick=()=>copy(mk,'Código del marcador copiado');
+$('cc1').onclick=()=>copy($('code1').textContent,'Código copiado');
+$('bk').onclick=async()=>{const t=JSON.stringify(S);if(!await copy(t,'Copia lista para pegar en Notas')){$('bkt').hidden=false;$('bkt').value=t;$('bkt').select()}};
+$('wipe').onclick=()=>change('Videoteca borrada',()=>{S=fresh();scope=null});
+// --- Base de datos -------------------------------------------------------
+// Videos: 32 documentos lib/v0..v31, campo m = {hash: [url,titulo,seg,etiquetas,orden]}.
+// [url,1] = quitado por el usuario; ['',2] = borrado. Playlists: lib/p-<id>. Sitios: lib/sites.
+// base = huella de lo último sincronizado; lo que difiere de ella está pendiente de subir.
+function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)}
+const vk=new Map(),vkey=u=>{let k=vk.get(u);if(!k){const n=hash(u);k='v'+n%32+'/'+n.toString(36);vk.set(u,k)}return k},dead=x=>x[1]===2&&x[0]==='';
+const mark=x=>dead(x)?'x':hash(JSON.stringify(x)).toString(36);
+const GONE=['',2];
+function flat(){const m=new Map();for(const u of S.gone)m.set(vkey(u),[u,1]);for(const v of S.v)m.set(vkey(v.u),[v.u,v.t,v.d,v.g,v.o,...(v.c.length?[v.a,v.c]:v.a.length?[v.a]:[])]);
+ for(const p of S.p)m.set('p-'+p.id,[p.id,p.n,p.w,p.i,p.x]);m.set('sites',['sites',S.s]);if(S.f.length||S.nf.length||base.stars!==undefined)m.set('stars',['stars',S.f,S.nf]);return m}
+function pending(){const f=flat(),out=new Map();for(const[k,x]of f)if(mark(x)!==base[k])out.set(k,x);for(const k in base)if(!f.has(k)&&base[k]!=='x')out.set(k,GONE);return out}
+let live=null,ready=false,busy=false,wait=0,tick,docs=new Set();
+const say=t=>{$('st').textContent=t};
+function queue(){if(!ready)return;clearTimeout(tick);tick=setTimeout(push,1500)}
+async function push(){if(busy||!ready)return;busy=true;try{for(let todo;(todo=pending()).size;){say('Guardando…');const by=new Map();
+  for(const[k,x]of todo){const[d,e]=k.split('/');if(!by.has(d))by.set(d,[]);by.get(d).push([k,e,x])}
+  if(live.batch){await live.batch([...by].map(([d,l])=>l[0][1]?{d,m:Object.fromEntries(l.map(([,e,x])=>[e,x]))}:{d,a:l[0][2]}));for(const[k,x]of todo)base[k]=mark(x);keep();continue}
+  for(const[d,list]of by){const ref=live.doc('lib/'+d);if(list[0][1]){const m=Object.fromEntries(list.map(([,e,x])=>[e,x]));await(docs.has(d)?ref.update({m}):ref.set({m}))}else await ref.set({a:list[0][2]});
+   docs.add(d);for(const[k,,x]of list)base[k]=mark(x);keep()}}
+  wait=0;say('Guardado en tu repositorio privado')}
+ catch(e){const c=e&&e.code;if(c==='quota_exceeded')say('La base de datos está llena. Lo último solo está en este dispositivo.');
+  else if(c==='invalid_argument'||c==='revoked'||c==='not_granted'){ready=false;say('GitHub no deja guardar con esta clave. Necesita el permiso Contents: Read and write. La lista se guarda en este dispositivo.')}
+  else{wait=Math.min(60000,(wait||1500)*2);say('No se pudo guardar en GitHub. Reintentando…');clearTimeout(tick);tick=setTimeout(push,wait)}}
+ busy=false}
+function put(k,x,V,G){if(k[0]==='v'){if(typeof x[1]==='number'){V.delete(k);G.delete(k);if(x[1]===1)G.set(k,x[0]);return}
+  if(!okUrl(x[0]))return;const n={u:x[0],t:String(x[1]),d:+x[2]||0,g:[...(x[3]||[])].map(String),o:+x[4]||0,a:[...(x[5]||[])].map(String),c:[...(x[6]||[])].map(String)};G.delete(k);const o=V.get(k);if(o)Object.assign(o,n);else V.set(k,n)}
+ else if(k==='stars'){S.f=[...(x[1]||[])].map(String);S.nf=[...(x[2]||[])].map(String)}
+ else if(k==='sites')S.s=[...(x[1]||[])].map(String);
+ else{const id=k.slice(2),o=S.p.find(p=>p.id===id);if(dead(x)){S.p=S.p.filter(p=>p.id!==id);return}const n={id,n:String(x[1]),w:[...x[2]],i:[...x[3]],x:[...x[4]]};if(o)Object.assign(o,n);else S.p.push(n)}}
+function pull(snap){if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||busy)return;const f=flat();let n=0;docs=new Set(snap.docs.map(d=>d.id));
+ const seen=new Set(),rem=new Map();for(const d of snap.docs){const b=d.data();if(b.m)for(const e in b.m)rem.set(d.id+'/'+e,b.m[e]);else if(b.a)rem.set(d.id,b.a)}
+ const V=new Map(S.v.map(v=>[vkey(v.u),v])),G=new Map(S.gone.map(u=>[vkey(u),u]));
+ const first=!Object.keys(base).length,fresco=JSON.stringify(S.s)===JSON.stringify(fresh().s);
+ for(const[k,x]of rem){seen.add(k);const h=mark(x),l=f.get(k),lh=l?mark(l):base[k]===undefined?undefined:'x';
+  if(lh===h){base[k]=h;continue}
+  if(l&&base[k]===undefined){if(h==='x')continue;if(k==='stars'){S.f=[...new Set([...x[1],...S.f])];S.nf=[...new Set([...(x[2]||[]),...S.nf])];base[k]=h;n++;continue}if(k==='sites'&&!fresco){const s=[...new Set([...x[1],...S.s])];S.s=s;base[k]=h;n++;continue}}
+  else if(lh!==base[k])continue;
+  put(k,x,V,G);base[k]=h;n++}
+ S.v=[...V.values()];S.gone=[...G.values()];autoFav();
+ for(const k in base)if(!seen.has(k))delete base[k];
+ ready=true;if(n){S.v.sort((a,b)=>a.o-b.o||(a.u<b.u?-1:1));undo=null;$('toast').children[1].hidden=true;all();if(first&&S.v.length&&!$('s-importar').hidden&&!$('paste').value)tab('videos')}
+ keep();if(pending().size)queue();else say('Guardado en tu repositorio privado')}
+all();tab(S.v.length?'videos':'importar');
+// --- Lista en un repositorio privado de GitHub -------------------------------
+// Un único archivo, datos/app.json = {docs:{v0:{m:{…}},…}}, leído y escrito con la API.
+const CK=KEY+'-clave',DIR='datos',FILE='app.json';
+let cfg=null,poll=null;try{cfg=JSON.parse(localStorage.getItem(CK))}catch(e){}
+const local='Sin conectar. La lista se guarda solo en este dispositivo.';
+function github({repo,clave}){let sha=null,docs={},cb=null;const viejas=new Set();
+ const api=async(p,o={})=>{let r;try{r=await fetch('https://api.github.com'+p,{method:o.method||'GET',body:o.body,cache:'no-store',headers:{Authorization:'Bearer '+clave,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch(e){throw{code:'unavailable',status:0}}
+  if(!r.ok)throw{status:r.status,code:r.status===401||(r.status===403&&r.headers.get('x-ratelimit-remaining')!=='0')||r.status===404?'not_granted':'unavailable'};return o.raw?r.text():r.json()};
+ const base='/repos/'+repo;
+ const load=async()=>{let l=[];try{l=await api(base+'/contents/'+DIR)}catch(e){if(e.status!==404)throw e}
+  const f=Array.isArray(l)&&l.find(x=>x.name===FILE);if(!f){if(sha)return false;docs={};return true}
+  if(f.sha===sha||viejas.has(f.sha))return false;const t=await api(base+'/git/blobs/'+f.sha,{raw:true});const j=JSON.parse(t);if(!j||typeof j.docs!=='object')throw{code:'unavailable'};
+  if(sha)viejas.add(sha);sha=f.sha;docs=j.docs;return true};
+ const emit=()=>cb&&cb({metadata:{fromCache:false,hasPendingWrites:false},docs:Object.entries(docs).map(([id,b])=>({id,exists:true,data:()=>b}))});
+ const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(o)};
+ return{
+  // Nunca guarda en un repositorio público.
+  async check(){const i=await api(base);if(i.private!==true)throw{code:'public'}},
+  async batch(ops){for(let n=0;;n++){const d=JSON.parse(JSON.stringify(docs));for(const o of ops)if(o.m)d[o.d]={m:{...(d[o.d]&&d[o.d].m),...o.m}};else d[o.d]={a:o.a};
+   try{const r=await api(base+'/contents/'+DIR+'/'+FILE,{method:'PUT',body:JSON.stringify({message:'Actualiza la lista',content:b64(JSON.stringify({docs:d})),...(sha?{sha}:{})})});if(sha)viejas.add(sha);sha=r.content.sha;docs=d;emit();return}
+   catch(e){if((e.status!==409&&e.status!==422)||n>=4)throw e;await new Promise(r=>setTimeout(r,400*(n+1)+Math.random()*400));await load()}}},
+  async refresh(first){if(await load()||first)emit()},on(f){cb=f}}}
+let last=null;
+const stopGh=()=>{clearInterval(poll);clearTimeout(tick);ready=false;live=null;last=null};
+const paintGh=()=>{$('ghoff').hidden=!!cfg;$('ghon').hidden=!cfg;if(cfg)$('ghn').textContent='Conectado a '+cfg.repo+' (privado).'};
+async function startGh(c){stopGh();const g=github(c);await g.check();live=g;g.on(s=>{if(live!==g)return;if(busy)last=s;else pull(s)});await g.refresh(true);
+ let going=false;const again=async()=>{if(going||live!==g||document.hidden||busy)return;going=true;try{if(!ready){await g.check();await g.refresh(true)}else await g.refresh()}catch(e){if(!e.status)say('Sin conexión. Los cambios se guardan aquí y se subirán después.')}going=false};
+ poll=setInterval(again,30000);window.onfocus=window.ononline=document.onvisibilitychange=again}
+setInterval(()=>{if(last&&!busy){const s=last;last=null;pull(s)}},300);
+const whyGh=e=>e&&e.code==='public'?'Ese repositorio es público. Por seguridad no guardo tu lista ahí: elige uno privado.':e&&e.status===401?'La clave no es válida o ha caducado.':e&&(e.status===404||e.status===403)?'No encuentro ese repositorio con esta clave. Revisa el nombre y que la clave tenga acceso a él.':'No he podido conectar con GitHub. Prueba otra vez.';
+$('ghf').onsubmit=async e=>{e.preventDefault();const m=$('ghr').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/?$/,'').match(/^([\w.-]+)\/([\w.-]+)$/),clave=$('ght').value.trim();
+ if(!m||!clave){$('ghe').textContent='Escribe el repositorio como usuario/repositorio y pega la clave.';return}
+ $('ghe').textContent='Conectando…';const c={repo:m[0],clave};base={};
+ try{await startGh(c);cfg=c;try{localStorage.setItem(CK,JSON.stringify(c))}catch(x){}$('ght').value='';$('ghe').textContent='';paintGh();if(S.v.length)tab('videos')}
+ catch(x){stopGh();$('ghe').textContent=whyGh(x);say(local)}};
+$('ghx').onclick=()=>{if(ready&&pending().size){toast('Espera a que se guarden los últimos cambios.');return}if(!confirm('Se quitarán la clave y la lista de este dispositivo. Tu repositorio no cambia.'))return;
+ stopGh();cfg=null;base={};S=fresh();scope=null;picked=null;try{localStorage.removeItem(CK);localStorage.removeItem(KEY)}catch(e){}all();paintGh();say(local);tab('importar')};
+paintGh();
+if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista guardada en este dispositivo.':whyGh(e));
+ if(e&&(e.code==='public'||e.status===401||e.status===404||e.status===403)){$('ghoff').hidden=false;$('ghr').value=cfg.repo;stopGh()}
+ else{const c=cfg,t=setInterval(()=>{if(cfg!==c||live&&ready){clearInterval(t);return}startGh(c).then(()=>clearInterval(t)).catch(()=>{})},20000)}});
+else say(local);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script>
+</body></html>
