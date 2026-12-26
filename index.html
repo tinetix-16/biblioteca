@@ -34,6 +34,7 @@ ul{list-style:none;margin:0;padding:0}
 #list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
 #list a{display:flex;gap:12px;align-items:center;}#list img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--card);flex:none}#pim img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}#pim:empty{display:none}
 #pl{width:min(100vw,1100px);max-width:100vw;max-height:100dvh;padding:0 0 18px;background:#1b0817}#pl>:not(#plw){margin-left:18px;margin-right:18px}#pl h2{margin-top:14px}#plf{position:relative;overflow:hidden;aspect-ratio:16/9;max-height:62dvh;width:100%;background:#000}#plf iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--z,1))}#plk{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;padding:12px 18px 0}#plk button{min-height:52px;padding:0 10px}#plk svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#plk button:disabled{opacity:.35}#plq:empty{display:none}
+#plv{display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:#000}#plv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}#plv p,#plv a{position:relative;margin:0}#plv a{background:var(--hot);color:#260d21;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none}
 #pl.full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;border-radius:0;padding:0;overflow:hidden}#pl.full>:not(#plw){display:none}.full #plw{height:100%;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(10px + env(safe-area-inset-bottom))}.full #plf{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
 @media (min-aspect-ratio:17/10){.full #plw{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;grid-template-rows:auto 1fr;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.full #plf{grid-column:2;grid-row:1/3;height:100%}.full #plk{display:contents}.full #plb{grid-column:1;grid-row:1/3;align-self:center;margin:0 6px}.full #pln{grid-column:3;grid-row:2;align-self:center;margin:0 6px 52px}.full #plg{grid-column:3;grid-row:1;margin:8px 4px 0;padding:0;font-size:14px}}
 #pl .go{background:var(--bg)}
@@ -86,6 +87,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <h1>Actores favoritos</h1><p>Los actores de tus videos entran aquí solos. Quita con la ✕ los que no quieras: no volverán a aparecer.</p><input id="aq" type="search" placeholder="Buscar actor" aria-label="Buscar actor">
 <p id="noa" style="margin-top:12px">Aún no hay actores. Importa videos con sus detalles, escribe los nombres en «Opciones» de un video o añade uno aquí abajo.</p>
 <ul id="stars" style="margin-top:14px"></ul>
+<button id="masact" style="margin-top:14px" hidden></button>
 <h2>Añadir un actor</h2><label>Nombre del actor<input id="na" maxlength="60"></label><button class="hot" id="nab">Añadir actor</button>
 </section>
 <section id="s-buscar" hidden>
@@ -152,7 +154,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   const c = el('button', btn, 'Copiar');
   const stopped = () => stop || !box.isConnected;
   const note = el('div', 'margin-top:10px');
-  const details = (n, all, apply, end, mins, why) => {
+  const details = (n, all, apply, end, mins, why, codes, clue) => {
     const full = end && n >= all;
     text = apply;
     c.style.background = full ? '#ff7657' : '#6b3a5f'; c.style.color = full ? '#260d21' : '#fff1f3';
@@ -160,6 +162,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
     note.textContent = full ? 'Terminado: ' + n + ' de ' + all + '. Ya puedes copiar.'
       : end ? 'Se ha parado en ' + n + ' de ' + all + (why ? ' porque la web no responde (' + why + ')' : '') + '. Copia lo que hay y repite más tarde: seguirá desde ahí.'
       : 'Todavía no copies. Leyendo detalles: ' + n + ' de ' + all + '. ' + (why ? 'La web pide ir más despacio (' + why + '). Espero y sigo solo.' : 'Quedan unos ' + Math.max(1, Math.ceil(mins)) + ' min.') + ' No bloquees la pantalla.';
+    note.textContent += n ? ' Códigos de reproductor: ' + codes + ' de ' + n + '.' + (codes || n < 5 ? '' : ' Pista: ' + clue) : '';
   };
   const completion = out => {
     text = () => out;
@@ -281,8 +284,10 @@ let to = '';
   if (typeof details !== 'function' || !videos.size) return;
   // Segunda vuelta: abre la página de cada video para leer actores, etiquetas y duración.
   // Lo leído se guarda en este navegador para poder seguir si se corta.
-  const KEEP = 'vt-detalles2', list = [...videos], raw = new Map(); let info = {}, menu = null, at = 0, bad = 0;
-  try { info = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
+  const KEEP = 'vt-detalles3', list = [...videos], raw = new Map(); let info = {}, menu = null, at = 0, bad = 0;
+  try { localStorage.removeItem('vt-detalles'); localStorage.removeItem('vt-detalles2'); info = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
+  // Códigos del reproductor encontrados; si no aparece ninguno, se guarda una pista de cómo es la página.
+  let codes = list.filter(([k]) => info[k] && info[k].e).length, clue = '';
   const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(info)); } catch (e) {} };
   const words = (d, re) => { const c = {};
     for (const a of d.querySelectorAll('a[href]')) try {
@@ -312,6 +317,11 @@ let to = '';
     const site = here.hostname.split('.').slice(-2).join('.'), id = (new URL(page).pathname.match(/^\/videos?[\/-](\w+)/) || [])[1], ok = [];
     for (const s of found) try { const u = new URL(s, origin); if (/\/embed\//i.test(u.pathname) && u.hostname.endsWith(site) && u.href.length < 300 && u.pathname.split('/').includes(id)) { u.protocol = 'https:'; ok.push(u.href); } } catch (e) {}
     o.emb = ok.sort((a, b) => b.split('/').length - a.split('/').length)[0] || '';
+    if (o.emb) codes++; else if (!clue) {
+      const page = d.documentElement.innerHTML.replace(/\s+/g, ' '), bits = [];
+      for (const m of page.matchAll(/embed|iframe|share/gi)) { if (bits.length > 3) break; if (!bits.length || m.index > bits[bits.length - 1][0] + 120) bits.push([m.index, page.slice(Math.max(0, m.index - 40), m.index + 80)]); }
+      clue = bits.map(b => b[1]).join(' … ') || 'la página no menciona ningún reproductor';
+    }
     return o;
   };
   // Los enlaces que salen en casi todas las páginas son el menú de la web. Uno de ellos solo cuenta
@@ -333,7 +343,7 @@ let to = '';
   // Si la web corta las peticiones, se espera, se baja el ritmo y se repite el mismo video.
   let gap = 400, until = 0, why = '', done = 0; const begun = Date.now(), nap = ms => new Promise(r => setTimeout(r, ms));
   const show = () => { const n = Math.min(count(), list.length), left = todo.length - done;
-    details(n, list.length, apply, false, done ? (Date.now() - begun) / done * left / 60000 : left * 0.4 / 60, Date.now() < until ? why : ''); };
+    details(n, list.length, apply, false, done ? (Date.now() - begun) / done * left / 60000 : left * 0.4 / 60, Date.now() < until ? why : '', codes, clue); };
   show();
   const ask = async k => { while (bad < 7 && !stopped()) {
     while (Date.now() < until && !stopped()) await nap(500);
@@ -358,11 +368,11 @@ let to = '';
   }));
   clearInterval(tick);
   if (!menu && raw.size) flush(); keep();
-  details(count(), list.length, apply, true, 0, why);
+  details(count(), list.length, apply, true, 0, why, codes, clue);
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.7.0',LECTOR='1.5.3';
+const APP='1.7.2',LECTOR='1.5.4';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -385,7 +395,8 @@ const save=()=>{number();autoFav();keep();queue()};
 const secs=s=>s?s.split(':').reduce((a,b)=>a*60+ +b,0):0;
 const fmt=d=>{if(!d)return'';const h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=String(d%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 const hc=new WeakMap(),hay=v=>{const c=hc.get(v);if(c&&c.t===v.t&&c.g===v.g&&c.a===v.a&&c.c===v.c)return c.h;const h=' '+norm([v.t,...v.g,...v.a,...v.c].join(' | ')).replace(/[^\p{L}\p{N}]+/gu,' ')+' ';hc.set(v,{t:v.t,g:v.g,a:v.a,c:v.c,h});return h};
-const has=(v,w)=>{const k=norm(w).replace(/[^\p{L}\p{N}]+/gu,' ').trim();return!!k&&hay(v).includes(' '+k+' ')};
+const claves=new Map(),clave=w=>{let k=claves.get(w);if(k===undefined){if(claves.size>5000)claves.clear();k=norm(w).replace(/[^\p{L}\p{N}]+/gu,' ').trim();claves.set(w,k=k&&' '+k+' ')}return k};
+const has=(v,w)=>{const k=clave(w);return!!k&&hay(v).includes(k)};
 const inP=(v,p)=>!p.x.includes(v.u)&&(p.i.includes(v.u)||p.w.some(w=>has(v,w)));
 const inScope=v=>{if(!scope)return true;if(scope.w)return has(v,scope.w);const p=S.p.find(p=>p.id===scope.id);return!!p&&inP(v,p)};
 const visible=()=>{const q=norm($('q').value).split(/\s+/).filter(Boolean),d=$('dur').value,o=$('sort').value;
@@ -425,9 +436,11 @@ function formas(v){if(!FUERA)return[];try{const x=new URL(v.u),o=x.origin+'/embe
 const embed=v=>formas(v)[0]||'';
 let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma3'))||{}}catch(e){}
 let now=null,past=[],otra=-1;
+// Hay webs que dan a cada video un código propio: sin él, su reproductor dice que el video no existe.
+const sinCodigo=v=>!v.e&&/\{id\}\/\d+\//.test(molde(host(v.u)));
 const memo=v=>host(v.u)+(molde(host(v.u))?'*':'');
 function play(v,back){const F=formas(v),z=v.e?0:(forma[memo(v)]||0)%F.length,s=F[now===v&&otra>=0?otra%F.length:z];if(!s)return false;$('plx').hidden=F.length<2;$('plx').textContent=now===v&&otra>=0?'No se ve ('+(otra%F.length+1)+' de '+F.length+')':'No se ve';if(now!==v){otra=-1;contar(v)}if(now&&now!==v&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a,veces(v)?'Visto '+veces(v)+(veces(v)>1?' veces':' vez'):''].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
- const f=document.createElement('iframe');f.src=s;f.title=v.t;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');const t=s.match(/\/(\d{3,4})\/(\d{3,4})\/?$/);tam=t?[+t[1],+t[2]]:null;$('plf').replaceChildren(f);if(!$('pl').open){$('plm').value=modo;$('pl').showModal();preparar()}encajar();return true}
+ let f;if(sinCodigo(v)&&!(otra>=0)){f=document.createElement('div');f.id='plv';if(v.i){const i=new Image;i.referrerPolicy='no-referrer';i.alt='';i.src=v.i;f.append(i)}const a=document.createElement('a');a.href=v.u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ver en su web';const n=document.createElement('p');n.textContent='Falta el código de este video para verlo aquí.';f.append(n,a)}else{f=document.createElement('iframe');f.src=s;f.title=v.t;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation')}const t=f.id!=='plv'&&s.match(/\/(\d{3,4})\/(\d{3,4})\/?$/);tam=t?[+t[1],+t[2]]:null;$('plf').replaceChildren(f);if(!$('pl').open){$('plm').value=modo;$('pl').showModal();preparar()}encajar();return true}
 $('pl').addEventListener('close',()=>{pleno(false);clearTimeout(reloj);$('plf').replaceChildren();now=null;past=[];cola=[];if($('sort').value==='vistos')draw();queue()});
 $('plx').onclick=()=>{if(!now)return;const F=formas(now),k=memo(now);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma3',JSON.stringify(forma))}catch(e){}}play(now,true)};
 $('plc').onclick=()=>{$('plf').replaceChildren();$('pl').close()};$('plb').onclick=()=>{const v=past.pop();if(v)play(v,true)};
@@ -474,10 +487,11 @@ function temas(){const c=new Map();for(const v of S.v)for(const t of v.c)c.set(t
 // Fotos posibles de un actor: miniaturas de sus videos, primero donde figura con menos compañeros.
 const caras=n=>{const k=norm(n).trim(),is=v=>v.a.some(a=>norm(a).trim()===k);return[...new Set(S.v.filter(v=>v.i&&has(v,n)).sort((a,b)=>is(b)-is(a)||a.a.length-b.a.length).map(v=>v.i))]};
 const cara=n=>{const s=S.ph.find(x=>x[0]===norm(n).trim());return s?s[1]:caras(n)[0]||''};
-function stars(){const q=norm($('aq').value).trim(),L=S.f.map(n=>({n,c:S.v.filter(v=>has(v,n)).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
- $('noa').hidden=!!L.length;$('stars').innerHTML=L.filter(x=>norm(x.n).includes(q)).slice(0,400).map(x=>{const c=FUERA?cara(x.n):'';return`<li><button class="star" data-w="${esc(x.n)}">${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:FUERA?`<i>${esc(x.n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</i>`:''}<span>${esc(x.n)}</span><small>${x.c}${x.c===1?' video':' videos'}</small></button><div class="row">${FUERA&&caras(x.n).length>1?`<button data-cara="${esc(x.n)}" aria-label="Otra foto de ${esc(x.n)}">Otra foto</button>`:''}<button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></div></li>`}).join('')}
+let topeA=200;
+function stars(){if($('s-actores').hidden)return;const q=norm($('aq').value).trim(),L=S.f.map(n=>({n,c:S.v.filter(v=>has(v,n)).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
+ $('noa').hidden=!!L.length;const F=L.filter(x=>norm(x.n).includes(q));$('masact').hidden=F.length<=topeA;$('masact').textContent='Ver más actores ('+topeA+' de '+F.length+')';$('stars').innerHTML=F.slice(0,topeA).map(x=>{const c=FUERA?cara(x.n):'';return`<li><button class="star" data-w="${esc(x.n)}">${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:FUERA?`<i>${esc(x.n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</i>`:''}<span>${esc(x.n)}</span><small>${x.c}${x.c===1?' video':' videos'}</small></button><div class="row">${FUERA&&caras(x.n).length>1?`<button data-cara="${esc(x.n)}" aria-label="Otra foto de ${esc(x.n)}">Otra foto</button>`:''}<button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></div></li>`}).join('')}
 const all=()=>{moldes=null;sites();draw();lists();stars();temas()};
-function tab(t){for(const s of['videos','playlists','actores','buscar','importar'])$('s-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function tab(t){for(const s of['videos','playlists','actores','buscar','importar'])$('s-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(t==='actores')stars();scrollTo(0,0)}
 function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 const change=(m,f)=>{const old=JSON.stringify(S);f();save();all();toast(saveOk||live?m:m+', pero no se pudo guardar en este dispositivo',()=>{S=JSON.parse(old);save();all()})};
 const open=s=>{scope=s;limit=60;$('q').value='';$('dur').value='';$('site').value='';picked=null;draw();tab('videos')};
@@ -491,7 +505,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(D.v!==undefined){cur=S.v[+D.v];$('et').value=cur.t;$('eg').value=cur.g.join(', ');$('ea').value=cur.a.join(', ');$('ec').value=cur.c.join(', ');$('ch').innerHTML=S.p.map(p=>`<label><input type="checkbox" value="${esc(p.id)}" ${inP(cur,p)?'checked':''}>${esc(p.n)}</label>`).join('')||'<p>Crea una playlist para poder añadirlo.</p>';$('dv').showModal()}});
 $('ch').addEventListener('change',e=>{const p=S.p.find(p=>p.id===e.target.value);if(!p)return;p.i=p.i.filter(u=>u!==cur.u);p.x=p.x.filter(u=>u!==cur.u);if(e.target.checked)p.i.push(cur.u);else if(p.w.some(w=>has(cur,w)))p.x.push(cur.u);save();all()});
 $('dvok').onclick=()=>{$('dv').close();const t=$('et').value.trim()||cur.t,g=$('eg').value.split(',').map(s=>s.trim()).filter(Boolean);const [a,c]=['ea','ec'].map(i=>$(i).value.split(',').map(s=>s.trim()).filter(Boolean));if(t!==cur.t||g.join()!==cur.g.join()||a.join()!==cur.a.join()||c.join()!==cur.c.join())change('Video guardado',()=>{cur.c=c;cur.t=t;cur.g=g;cur.a=a})};
-$('wq').addEventListener('input',look);$('aq').addEventListener('input',stars);
+$('wq').addEventListener('input',look);$('aq').addEventListener('input',()=>{topeA=200;stars()});$('masact').onclick=()=>{topeA+=200;stars()};
 $('nab').onclick=()=>{const n=$('na').value.replace(/,/g,' ').trim();if(!n)return;$('na').value='';const k=norm(n).trim();if(S.f.some(x=>norm(x).trim()===k))toast('Ya está en favoritos');else change('Actor añadido',()=>{S.nf=S.nf.filter(x=>x!==k);S.f.push(n)})};
 $('nsb').onclick=()=>{const x=$('ns').value.trim(),s=host(/^https?:/i.test(x)?x:'https://'+x);if(!s.includes('.')){$('nse').textContent='Escribe una dirección como ejemplo.com.';return}$('ns').value='';$('nse').textContent='';if(!S.s.includes(s))change('Sitio añadido',()=>{S.s.push(s)})};
 $('del').onclick=()=>{$('dv').close();change('Video quitado',()=>{S.gone.push(cur.u);S.v=S.v.filter(v=>v.u!==cur.u)})};
@@ -511,8 +525,8 @@ function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la 
  let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
   if(b){sumar(b.vw);S.nf=[...new Set([...S.nf,...b.nf])];S.ph=[...new Map([...b.ph,...S.ph])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
  $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
- if(r.lector&&r.lector!==LECTOR)R.append(' Ojo: el código de tu atajo es '+(r.lector==='antigua'?'antiguo':'la versión '+r.lector)+' y ahora va por la '+LECTOR+'. Cópialo de nuevo aquí abajo para traer imágenes, actores y etiquetas.');
- if(b===null&&r.out.length>3&&r.lector===LECTOR)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
+ if(b===null&&r.out.length>3)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
+ if(r.lector&&r.lector!==LECTOR)R.append(' La lista se ha importado bien; no hace falta repetirla. Hay un código más nuevo para el atajo (el tuyo es '+(r.lector==='antigua'?'de una versión anterior':'el '+r.lector)+', el actual es el '+LECTOR+'): cópialo antes de la próxima vez.');
  if(r.next){const a=document.createElement('a');a.href=r.next;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir donde se quedó';a.style.color='var(--hot)';R.append(' Faltan páginas: abre la siguiente y repite la exportación. ',a)}}
 var copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok);return true}catch(e){toast('No se pudo copiar solo. Selecciona el texto y cópialo.');return false}};
 const mk='javascript:'+encodeURIComponent($('codem').textContent.replace('READER',()=>$('code').textContent).replaceAll('VERSION_LECTOR',LECTOR));
@@ -613,7 +627,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='e5082af96459';let nueva='';
+const VER='0d9bba00fd3e';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
