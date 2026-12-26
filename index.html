@@ -38,6 +38,7 @@ ul{list-style:none;margin:0;padding:0}
 #plv{display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:#000}#plv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}#plv p,#plv a,#plv button{position:relative;margin:0}#plv a{background:var(--hot);color:#260d21;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none}
 #pl{inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#pl>#plz{position:sticky;top:0;z-index:2;margin:0;padding:6px 10px;display:flex;justify-content:flex-end;background:#1b0817}#plsi{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-content:center;margin-right:10px}
 .cor svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}.cor[aria-pressed=true] svg{fill:#ff2d46;stroke:#ff2d46}
+#stars .row [data-busca]{flex:1 0 100%;background:var(--hot);color:#260d21;font-weight:700}
 html.quieta,html.quieta body{overflow:hidden}#pl{overscroll-behavior:contain}
 #plc{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1}
 #pl.full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;border-radius:0;padding:0;overflow:hidden}#pl.full>:not(#plw){display:none}.full #plw{position:relative;height:100%;background:#000}.full #plf{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;max-height:none}.full #plk{display:contents}.full #plb,.full #pln{display:none}
@@ -404,7 +405,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.13.5',LECTOR='1.6.1';
+const APP='1.14.0',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -570,7 +571,7 @@ let NV={},TR={},dsit=null;try{TR=JSON.parse(localStorage.getItem(KEY+'-nov'))||{
 function ponFuentes(j){GR=(j&&Array.isArray(j.grupos)?j.grupos:[]).flatMap(g=>{try{return[{n:String(g.n),k:norm(g.n).trim(),q:g.q.map(String),t:(Array.isArray(g.t)?g.t:[]).map(x=>String(x).replace(/\W/g,'')).filter(Boolean),re:new RegExp(g.re),no:g.no?new RegExp(g.no):null}]}catch(e){return[]}});if(GR.length){ec2=new WeakMap();draw()}PG=(j&&Array.isArray(j.paginas)?j.paginas:[]).filter(f=>f&&f.categorias&&/^https:\/\/[^\s"'<>]+\{c\}/.test(f.c));FU=(j&&Array.isArray(j.fuentes)?j.fuentes:[]).filter(f=>f&&typeof f.url==='string'&&/^https:\/\/[^\s"'<>]+\{q\}/.test(f.url));listasD()}
 function ponNovedades(j){NV=j&&typeof j==='object'?j:{};listasD()}
 const conD=()=>FU.length||Object.keys(NV).length||Object.keys(TR).length;
-let ld=0;function listasD(){$('dz').hidden=!conD();clearTimeout(ld);if(conD()&&!$('s-buscar').hidden)ld=setTimeout(descubrir,50)}
+let ld=0;function listasD(){$('dz').hidden=!conD();clearTimeout(ld);if(conD()&&!$('s-buscar').hidden)ld=setTimeout(descubrir,50);if(conD()&&!$('s-actores').hidden)stars()}
 // Webs de Descubrir: las que tienes añadidas más las que tienen novedades. dsit: las elegidas; null son todas.
 // Filtros de Descubrir, los dos activos de entrada. Un video sin duración conocida no se esconde.
 const MINIMO=720;let solo=true,largos=true;try{solo=localStorage.getItem(KEY+'-solo')!=='no';largos=localStorage.getItem(KEY+'-largos')!=='no'}catch(e){}
@@ -620,6 +621,9 @@ $('dmt').onclick=()=>cajonD(true);$('dmx').onclick=$('dfondo').onclick=()=>cajon
 $('dmq').addEventListener('input',()=>menuD());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tem],[data-mast]');if(!b)return;const m=b.dataset.mast;
  if(m)dtem.clear();else{const t=b.dataset.tem,k=norm(t).trim();const ya=dtem.has(k);dtem.clear();if(!ya)dtem.set(k,t);$('dmq').value=''}descubrir();if($('dcont').getBoundingClientRect().top<0)$('dcont').scrollIntoView()});
+// «Descubrir» de un actor: lo busca en todas las webs añadidas, sin cambiar las que se tengan elegidas para otro día.
+// Entra por «Populares» porque en lo último de un actor casi todo son avances cortos.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-busca]');if(!b)return;const n=b.dataset.busca;dsit=null;dmodo='top';$('wq').value='';$('dmq').value='';dtem.clear();dtem.set(norm(n).trim(),n);DL=[];tab('buscar')});
 async function descubrir(mas){if(mas!==true)mas=false;filtroD();if(!conD())return;menuD();const q=$('wq').value.trim(),turno=++dturno,modo=dmodo;if(!mas){dsig.clear();DL=[];DP=[];dver=0;dpag=0;$('dl').innerHTML=''}const p=++dpag;
  for(const b of document.querySelectorAll('[data-desc]'))b.setAttribute('aria-pressed',b.dataset.desc===dmodo);$('dmas').innerHTML='';$('dq').textContent='Buscando…';
  const base=[...dtem.values(),q].filter(Boolean).join(' ');const E=elegidasD(),g=gustos(),unico=!!base||['nuevos','top'].includes(modo),planes=base&&GR.some(G=>dtem.has(G.k))?GR.find(G=>dtem.has(G.k)).q.map(x=>[(x+' '+q).trim(),modo==='para'||modo==='top'?'most-popular':'latest','']):base?[[base,modo==='para'||modo==='top'?'most-popular':'latest','']]:modo==='nuevos'?[['all','latest','']]:modo==='top'?[['all','top-weekly','']]:modo==='actores'?g.A.slice((p-1)*6,p*6).map(x=>[x[0],'latest',x[0]]):modo==='azar'?barajar(g.G.slice(0,80)).slice(0,4).map(x=>[x[0],'latest',x[0]]):[...sortear(g.A.slice(0,40),4).map(a=>[a,'latest',a]),...sortear(g.G.slice(0,25),2).map(a=>[a,'top-weekly',a])];if(modo==='azar'&&!planes.length)planes.push(['all','latest','']);
@@ -630,7 +634,7 @@ async function descubrir(mas){if(mas!==true)mas=false;filtroD();if(!conD())retur
   // Listas guardadas: se eligen aquí mismo.
   let l=guardadas(s,modo==='top'?'p':'n');if(l.length){const W=norm(q).split(/\s+/).filter(Boolean);
    const cat=deCat(s),pop=guardadas(s,'p'),rell=solo&&NV[s]&&NV[s].m;
-   l=[...new Set(base||modo==='azar'?[...cat,...l,...pop]:modo==='actores'?[...l,...pop,...cat]:modo==='para'||rell?[...l,...cat]:l)];
+   l=[...new Set(base||modo==='azar'?[...cat,...l,...pop,...guardadas(s,'n')]:modo==='actores'?[...l,...pop,...cat]:modo==='para'||rell?[...l,...cat]:l)];
    if(rell){const T=new Set((TR[s]||[]).map(x=>x[0]));l=l.filter(v=>v.e||T.has(v.u)||(W.every(w=>hay(v).includes(w))&&[...dtem.values()].every(w=>cumple(v,w))&&!corto(v)&&ocultos.add(v.u),false))}
    l=l.filter(v=>W.every(w=>hay(v).includes(w))&&[...dtem.values()].every(w=>cumple(v,w)));for(const v of l)if(corto(v)&&(v.e||!solo))cortos.add(v.u);if(modo==='actores')l=l.filter(v=>v.a.length);if(modo==='azar')l=barajar(l.slice());
    if(modo==='para'){const nota=v=>v.a.length*20+afin(v)+[...rasgos(v)].reduce((a,w)=>a+(peso.get(w)||0),0);l=l.map(v=>[v,nota(v)]).filter(x=>base||x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
@@ -645,6 +649,8 @@ async function descubrir(mas){if(mas!==true)mas=false;filtroD();if(!conD())retur
  const con=E.filter((s,i)=>porWeb[i].length),F=con.filter(s=>NV[s]&&NV[s].f).map(s=>' Lista de '+s+' del '+String(NV[s].f).slice(0,10).split('-').reverse().slice(0,2).join('/')+'.').join('');
  $('dq').textContent=!DL.length?(fallos?'La web no responde ahora. Prueba otra vez en unos minutos.':!planes.length?'Importa videos con sus actores y etiquetas para poder sugerirte algo.':'No hay resultados nuevos.'):mas&&!L.length?'No hay más.':'De '+(con.join(', ')||E.join(', '))+(base?'':'. Sin los que ya tienes')+'.'+F+(ocultos.size?' Hay '+ocultos.size+' más que solo se ven en su web.':'')+(cortos.size&&base?' He dejado fuera '+cortos.size+' de menos de 12 min: toca «Más de 12 min» para verlos.':'')+(fallos?' Alguna web no ha respondido.':'');
  // La lista de una categoría es solo una parte: el resto está en la propia web.
+ // Las webs que no se pueden consultar desde aquí se abren aparte, con el actor ya buscado.
+ const act=!q&&dtem.size===1&&S.f.find(n=>dtem.has(norm(n).trim()));if(act){const W=E.filter(s=>!FU.some(f=>f.sitio===s));if(W.length)$('dq').insertAdjacentHTML('beforeend',W.map(s=>` <a href="https://www.google.com/search?q=${esc(encodeURIComponent('site:'+s+' "'+act+'"'))}" target="_blank" rel="noopener noreferrer">Buscar en ${esc(s)} ↗</a>`).join(''))}
  for(const f of PG){const c=!q&&dtem.size===1&&E.includes(f.sitio)&&Object.keys(f.categorias).find(c=>dtem.has(norm(f.categorias[c]).trim()));if(c)$('dq').insertAdjacentHTML('beforeend',` <a href="${esc(f.c.replace('{c}',c))}" target="_blank" rel="noopener noreferrer">Ver toda la categoría en ${esc(f.sitio)} ↗</a>`)}}
 let DP=[],dver=0,dmasq=false;
 function pagsD(){const n=DP.length+(dmasq?1:0);$('dmas').innerHTML=n<2?'':bpg('d',dver-1,'‹','Página anterior',dver<2)+`<span>Página ${dver}${dmasq?'':' de '+DP.length}</span>`+bpg('d',dver+1,'›','Página siguiente',dver>=n)}
@@ -679,7 +685,7 @@ function temas(){const c=new Map();for(const v of S.v)for(const t of v.c)c.set(t
 const caras=n=>{const k=norm(n).trim(),is=v=>v.a.some(a=>norm(a).trim()===k);return[...new Set(S.v.filter(v=>v.i&&has(v,n)).sort((a,b)=>is(b)-is(a)||a.a.length-b.a.length).map(v=>v.i))]};
 const cara=n=>{const s=S.ph.find(x=>x[0]===norm(n).trim());return s?s[1]:caras(n)[0]||''};
 function stars(){if($('s-actores').hidden)return;const q=norm($('aq').value).trim(),L=S.f.map(n=>({n,c:S.v.filter(v=>has(v,n)).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
- $('noa').hidden=!!L.length;const F=L.filter(x=>norm(x.n).includes(q));const T=trozo('a',F);$('masact').innerHTML=barraDe('a',F);$('stars').innerHTML=T.map(x=>{const c=FUERA?cara(x.n):'';return`<li><button class="star" data-w="${esc(x.n)}">${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:FUERA?`<i>${esc(x.n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</i>`:''}<span>${esc(x.n)}</span><small>${x.c}${x.c===1?' video':' videos'}</small></button><div class="row">${FUERA&&caras(x.n).length>1?`<button data-cara="${esc(x.n)}" aria-label="Otra foto de ${esc(x.n)}">Otra foto</button>`:''}<button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></div></li>`}).join('')}
+ $('noa').hidden=!!L.length;const F=L.filter(x=>norm(x.n).includes(q));const T=trozo('a',F);$('masact').innerHTML=barraDe('a',F);$('stars').innerHTML=T.map(x=>{const c=FUERA?cara(x.n):'';return`<li><button class="star" data-w="${esc(x.n)}">${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:FUERA?`<i>${esc(x.n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</i>`:''}<span>${esc(x.n)}</span><small>${x.c}${x.c===1?' video':' videos'}</small></button><div class="row">${conD()?`<button class="hot" data-busca="${esc(x.n)}" aria-label="Descubrir videos de ${esc(x.n)}">Descubrir</button>`:''}${FUERA&&caras(x.n).length>1?`<button data-cara="${esc(x.n)}" aria-label="Otra foto de ${esc(x.n)}">Otra foto</button>`:''}<button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></div></li>`}).join('')}
 const all=()=>{moldes=null;pintaF();if(DL.length)pintarD();sites();draw();lists();stars();temas()};
 function tab(t){for(const s of['videos','playlists','actores','buscar','importar'])$('s-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(t==='actores')stars();if(t==='buscar'){if(DL.length)filtroD();else descubrir()};scrollTo(0,0)}
 function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
@@ -824,7 +830,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='fe838353d09c';let nueva='';
+const VER='bcd0b166ef0b';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
