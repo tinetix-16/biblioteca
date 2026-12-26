@@ -542,7 +542,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.23.0',LECTOR='1.6.1';
+const APP='1.23.1',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -650,7 +650,7 @@ const PIDE=/\/embed\/\d+$/;let permiso=false;try{permiso=localStorage.getItem(KE
 const vetada=h=>Object.values(NV).some(n=>n&&n.m&&Array.isArray(n.m[h])&&!n.m[h][0])&&!molde(h);
 // v.l: videos que se abren siempre en su web. 1, porque piden entrar con cuenta; 2, porque no tienen reproductor.
 const mio=v=>{const k=vkey(v.u);return S.v.find(x=>vkey(x.u)===k)},FUERADE=['','🔒 Pide login','Se abre en su web ↗','✕ Ya no funciona'];
-function formas(v){if(!FUERA||v.l||!v.e&&vetada(host(v.u)))return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/(?:video-|hd-\w+\/)(\w+)\//);if(x.protocol!=='https:')return[];
+function formas(v){if(!FUERA||v.l||!v.e&&vetada(host(v.u)))return[];try{const x=new URL(v.u),o=x.origin.replace('//m.','//www.')+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/(?:video-|hd-\w+\/)(\w+)\//);if(x.protocol!=='https:')return[];
  const L=m?[o+m[1]+'/',o+m[1]]:n?[o+n[1]+'/']:[];const t=m&&molde(host(v.u)),K=[v.e,t&&t.replace('{id}',m[1])].filter(Boolean);return[...new Set([...K.flatMap(u=>[medida(u),u]),...L])]}catch(e){return[]}}
 const embed=v=>formas(v)[0]||'';
 let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma3'))||{}}catch(e){}
@@ -1072,7 +1072,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='6711025db7eb';let nueva='';
+const VER='b1096aec0f5d';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
