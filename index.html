@@ -43,7 +43,7 @@ ul{list-style:none;margin:0;padding:0}
 html.quieta,html.quieta body{overflow:hidden}#pl{overscroll-behavior:contain}
 #plc{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1}
 #pl.full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;border-radius:0;padding:0;overflow:hidden}#pl.full>:not(#plw){display:none}.full #plw{position:relative;height:100%;background:#000}.full #plf{position:absolute;inset:0 env(safe-area-inset-right) max(16px,calc(4px + env(safe-area-inset-bottom))) env(safe-area-inset-left);width:auto;height:auto;aspect-ratio:auto;max-height:none}.full #plk{display:contents}.full #plb,.full #pln{display:none}
-.full #plg{position:absolute;z-index:1;top:calc(4px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1;background:#0009;color:#fff;opacity:.65}.full #plg:after{content:'';position:absolute;inset:-6px}
+.full #plg{position:absolute;z-index:1;top:calc(4px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:24px;line-height:1;background:#000b;color:#fff;opacity:.9}.full #plg:after{content:'';position:absolute;inset:-6px}
 @media (orientation:portrait) and (max-width:600px){.full #plf{inset:auto;left:50%;top:50%;width:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100vw - 16px);transform:translate(calc(-50% + 8px),-50%) rotate(90deg)}}
 #pl .go{background:var(--bg)}#pla:empty{display:none}#pla{margin-bottom:14px}#pla button{border:1px solid var(--hot);padding:8px 14px}#pla small{display:inline;margin-left:4px}
 #barra{display:flex;gap:8px;align-items:center;margin:0 0 12px}#barra p{margin:0;flex:1;max-width:none}
@@ -531,7 +531,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.17.1',LECTOR='1.6.1';
+const APP='1.17.2',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -973,7 +973,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='1a30ecd7c0a6';let nueva='';
+const VER='a55933a0d48b';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
