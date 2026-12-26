@@ -121,7 +121,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <p>Duplica el atajo anterior, llámalo «Guardar video» y cambia su código por este. Con un video abierto en Safari, toca Compartir, elige el atajo y pega aquí el resultado. Hazlo de uno en uno: cada copia sustituye a la anterior.</p>
 <div class="row"><button class="hot" id="cc1">Copiar código de guardar</button></div>
 <h2>Cómo usar el atajo de favoritos</h2>
-<ol><li>En Safari, inicia sesión y abre la primera página de tus favoritos.</li><li>Toca Compartir y elige «Leer favoritos». Verás un recuadro en la página: primero lee todas las páginas y luego los actores, etiquetas e imágenes de cada video. Espera a que ponga «Ya puedes copiar» y toca Copiar. Si se corta, repítelo: sigue desde donde se quedó.</li><li>Vuelve aquí y pega la lista. Solo se suman los videos nuevos.</li></ol>
+<ol><li>En Safari, inicia sesión y abre la primera página de tus favoritos.</li><li>Toca Compartir y elige «Leer favoritos». Verás un recuadro en la página: primero lee todas las páginas y luego los actores, etiquetas e imágenes de cada video. Espera a que ponga «Terminado» y toca Copiar. Si se corta, repítelo: sigue desde donde se quedó.</li><li>Vuelve aquí y pega la lista. Solo se suman los videos nuevos.</li></ol>
 <h2>Copia de seguridad</h2><p>La lista se guarda en tu repositorio privado y se ve en todos los dispositivos que conectes. Para tener una copia aparte, guarda el texto en Notas; para recuperarla, pégalo en el cuadro de arriba. «Borrar todo» la borra en todos los dispositivos.</p>
 <div class="row"><button id="bk">Copiar mi videoteca</button><button id="wipe">Borrar todo</button></div>
 <textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
@@ -145,12 +145,14 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   const c = el('button', btn, 'Copiar');
   const stopped = () => stop || !box.isConnected;
   const note = el('div', 'margin-top:10px');
-  const details = (n, all, apply, end) => {
+  const details = (n, all, apply, end, mins, why) => {
+    const full = end && n >= all;
     text = apply;
-    c.style.background = end ? '#ff7657' : '#6b3a5f'; c.style.color = end ? '#260d21' : '#fff1f3';
-    c.textContent = end ? 'Copiar' : 'Copiar ya, sin todos los detalles';
-    note.textContent = end ? (n >= all ? 'Actores, etiquetas e imágenes leídos. Ya puedes copiar.' : 'He leído los detalles de ' + n + ' de ' + all + '. Copia, y otro día repite: seguirá desde ahí.')
-      : 'Todavía no copies. Leyendo actores, etiquetas e imágenes: ' + n + ' de ' + all + '. Quedan unos ' + Math.max(1, Math.ceil((all - n) * 0.3 / 60)) + ' min. No bloquees la pantalla.';
+    c.style.background = full ? '#ff7657' : '#6b3a5f'; c.style.color = full ? '#260d21' : '#fff1f3';
+    if (c.textContent !== 'Copiado' || end) c.textContent = full ? 'Copiar' : end ? 'Copiar lo que hay' : 'Copiar ya, sin todos los detalles';
+    note.textContent = full ? 'Terminado: ' + n + ' de ' + all + '. Ya puedes copiar.'
+      : end ? 'Se ha parado en ' + n + ' de ' + all + (why ? ' porque la web no responde (' + why + ')' : '') + '. Copia lo que hay y repite más tarde: seguirá desde ahí.'
+      : 'Todavía no copies. Leyendo detalles: ' + n + ' de ' + all + '. ' + (why ? 'La web pide ir más despacio (' + why + '). Espero y sigo solo.' : 'Quedan unos ' + Math.max(1, Math.ceil(mins)) + ' min.') + ' No bloquees la pantalla.';
   };
   const completion = out => {
     text = () => out;
@@ -311,19 +313,35 @@ let to = '';
       if (!v.time && o.d) v.time = Math.floor(o.d / 60) + ':' + String(o.d % 60).padStart(2, '0'); }
     return result(); };
   const todo = list.filter(([k]) => !info[k]).map(([k]) => k); let since = 0;
-  details(count(), list.length, apply, false);
+  // Si la web corta las peticiones, se espera, se baja el ritmo y se repite el mismo video.
+  let gap = 400, until = 0, why = '', done = 0; const begun = Date.now(), nap = ms => new Promise(r => setTimeout(r, ms));
+  const show = () => { const n = Math.min(count(), list.length), left = todo.length - done;
+    details(n, list.length, apply, false, done ? (Date.now() - begun) / done * left / 60000 : left * 0.4 / 60, Date.now() < until ? why : ''); };
+  show();
+  const ask = async k => { while (bad < 7 && !stopped()) {
+    while (Date.now() < until && !stopped()) await nap(500);
+    await nap(gap); if (stopped()) return;
+    let code = 0; try {
+      const r = await fetch(k, { credentials: 'include', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}) }); code = r.status;
+      if (r.ok) { const d = new DOMParser().parseFromString(await r.text(), 'text/html'); bad = 0; why = ''; return read(d); }
+      if (code === 404 || code === 410) { bad = 0; return 'borrado'; }
+    } catch (e) { code = code || 0; }
+    if (Date.now() >= until) { bad++; gap = Math.min(5000, gap * 2); why = code ? 'error ' + code : 'sin respuesta'; until = Date.now() + Math.min(60, 5 * 2 ** (bad - 1)) * 1000; keep(); show(); }
+  } };
+  const tick = setInterval(show, 1000);
   await Promise.all([1, 2, 3].map(async () => {
-    while (at < todo.length && bad < 8 && !stopped()) {
-      const k = todo[at++], d = await load(k).catch(() => null);
-      if (!d) { bad++; continue; }
-      bad = 0; const o = read(d);
-      if (menu) settle(k, o); else { raw.set(k, o); if (raw.size >= 12) flush(); }
-      if (++since >= 25) { since = 0; if (menu) keep(); }
-      details(Math.min(count(), list.length), list.length, apply, false);
+    while (at < todo.length && bad < 7 && !stopped()) {
+      const k = todo[at++], o = await ask(k);
+      if (!o) break;
+      if (o === 'borrado') info[k] = { s: [], t: [], d: 0, i: '' };
+      else if (menu) settle(k, o); else { raw.set(k, o); if (raw.size >= 12) flush(); }
+      done++; if (++since >= 25) { since = 0; if (menu) keep(); }
+      show();
     }
   }));
+  clearInterval(tick);
   if (!menu && raw.size) flush(); keep();
-  details(count(), list.length, apply, true);
+  details(count(), list.length, apply, true, 0, why);
 })();</script>
 <script>{
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -523,7 +541,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='ad56b3ab6656';let nueva='';
+const VER='caa70451bee3';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
