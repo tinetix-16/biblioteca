@@ -149,12 +149,19 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 </ol>
 <div class="row"><button class="hot" id="cc">Copiar código</button></div><pre id="codeview" tabindex="0"></pre>
 <h2 id="hcor">Atajo «Mis corazones»</h2>
-<p>Pone un corazón sobre cada video de la web que estés viendo en Safari, para elegirlos ahí mismo. Se prepara una vez.</p>
-<ol><li>Copia el código. <button id="cc1">Copiar código de corazones</button></li>
-<li>En Atajos, mantén pulsado «Leer favoritos», toca Duplicar y llama a la copia «Mis corazones».</li>
-<li>Ábrela, borra el código que tiene y pega este. Lo demás se queda igual.</li></ol>
-<p>Para usarlo, abre una web en Safari y toca Compartir y «Mis corazones». Si la página es la de un video, ese se elige solo. En una lista, toca los corazones y después Copiar. Vuelve aquí y toca «Pegar corazones».</p>
-<p>Si cambias de página, vuelve a tocar el atajo. Lo elegido se conserva tres días en esa web.</p>
+<p>Pone un corazón sobre cada video de la web que estés viendo en Safari y guarda los que elijas en tu lista, sin copiar ni pegar. Se prepara una vez.</p>
+<ol><li>En Atajos, mantén pulsado «Leer favoritos», toca Duplicar y llama a la copia «Mis corazones». Si ya la tienes, úsala.</li>
+<li>Ábrela, borra el código y pega este. <button id="cc1">Copiar código de corazones</button></li>
+<li>Quita la acción «Copiar al portapapeles».</li>
+<li>Debajo del código, añade la acción «Obtener contenido de URL» y pega aquí su dirección. <button id="ccu">Copiar dirección</button></li>
+<li>Despliega esa acción. En Método, elige POST.</li>
+<li>En Cabeceras, añade una. Clave: Authorization. En el valor, pega tu clave. <button id="cck">Copiar clave</button></li>
+<li>En Cuerpo de la solicitud, deja JSON y añade un campo de Texto. Clave: event_type. Valor: corazones.</li>
+<li>Añade otro campo, de tipo Diccionario. Clave: client_payload. Ábrelo y añade dentro un campo de Texto con la clave t. En su valor, elige la variable del resultado de JavaScript.</li>
+<li>En «Mostrar notificación», cambia el texto por GitHub: y añade detrás la variable «Contenido de URL». Si no sale nada detrás, ha ido bien.</li></ol>
+<p>Tu clave se queda dentro del atajo. No lo compartas con nadie.</p>
+<p>Para usarlo, abre una web en Safari y toca Compartir y «Mis corazones». Si la página es la de un video, se guarda en ese momento. En una lista, toca los corazones que quieras y repite Compartir y «Mis corazones» para guardarlos.</p>
+<p>Si cambias de página, vuelve a tocar el atajo. Si algo falla, toca Copiar en la barra de la web y «Pegar corazones» aquí.</p>
 <h2>Cómo usar el atajo de favoritos</h2>
 <ol><li>En Safari, inicia sesión y abre la primera página de tus favoritos.</li><li>Toca Compartir y elige «Leer favoritos». Verás un recuadro en la página: primero lee todas las páginas y luego los actores, etiquetas e imágenes de cada video. Espera a que ponga «Terminado» y toca Copiar. Si se corta, repítelo: sigue desde donde se quedó.</li><li>Vuelve aquí y pega la lista. Solo se suman los videos nuevos.</li></ol>
 <h2>Copia de seguridad</h2><p>La lista se guarda en tu repositorio privado y se ve en todos los dispositivos que conectes. Para tener una copia aparte, guarda el texto en Notas; para recuperarla, pégalo en el cuadro de arriba. «Borrar todo» la borra en todos los dispositivos.</p>
@@ -208,7 +215,8 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   READER
 })();</script>
 <script type="text/plain" id="code1">(() => {
-  // Corazones: pone un corazón sobre cada video de la página. Los elegidos se quedan en esta web hasta copiarlos.
+  // Corazones: pone un corazón sobre cada video de la página. Al repetir el atajo, este recibe los elegidos y los
+  // guarda en la lista. La clave la usa solo el atajo: nunca pasa por la web.
   const KEEP = 'vt-corazones', DAYS = 3 * 864e5, here = location.href.split('#')[0];
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
   const meta = s => { const e = document.querySelector(s); return e ? clean(e.content || e.getAttribute('href')) : ''; };
@@ -219,7 +227,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   try { list = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
   for (const k in list) if (!(Date.now() - list[k].at < DAYS)) delete list[k];
   const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(list)); } catch (e) {} };
-  const text = () => ['#corazones', ...Object.keys(list).sort((a, b) => list[b].at - list[a].at).map(k => { const v = list[k]; return [v.t, v.d, k, '', (v.a || []).join(','), v.i, v.e].map(x => clean(x)).join('\t'); })].join('\n');
+  const text = L => ['#corazones', ...L.sort((a, b) => list[b].at - list[a].at).map(k => { const v = list[k]; return [v.t, v.d, k, '', (v.a || []).join(','), v.i, v.e].map(x => clean(x)).join('\t'); })].join('\n');
   // Hay webs que solo enlazan a otras y llevan la dirección del video en base64 dentro del enlace.
   const inside = l => {
     l = l.replace(/[^\w+/-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
@@ -264,10 +272,11 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
     none = el('button', B + 'background:#4a2142;color:#fff1f3', 'Vaciar'), bye = el('button', B + 'background:#4a2142;color:#fff1f3', '✕');
   say.setAttribute('role', 'status'); bye.setAttribute('aria-label', 'Cerrar');
   bar.append(say, copy, none, bye); document.body.append(bar);
-  let hearts = 0;
+  let hearts = 0, sent = 'Nada pendiente. Toca más corazones si quieres.';
   const paint = m => {
     const n = Object.keys(list).length;
-    say.textContent = m || (n ? n + (n === 1 ? ' video elegido.' : ' videos elegidos.') + ' Sigue eligiendo o toca Copiar.' : hearts ? 'Toca el corazón de los videos que quieras guardar.' : 'No veo videos en esta página.');
+    const p = Object.keys(list).filter(k => !list[k].s).length;
+    say.textContent = m || (p ? p + (p === 1 ? ' video elegido.' : ' videos elegidos.') + ' Para guardar, toca Compartir y «Mis corazones» otra vez.' : n ? sent : hearts ? 'Toca el corazón de los videos que quieras guardar.' : 'No veo videos en esta página.');
     copy.textContent = 'Copiar ' + n; copy.style.display = none.style.display = n ? 'block' : 'none';
     for (const h of document.querySelectorAll('.vt-cor')) { const y = h.dataset.u in list; if (h.getAttribute('aria-pressed') !== String(y)) { h.setAttribute('aria-pressed', y); h.firstChild.style.fill = y ? '#ff2d46' : 'none'; h.firstChild.style.stroke = y ? '#ff2d46' : '#fff'; } }
   };
@@ -302,7 +311,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
     if (b === bye) { for (const x of document.querySelectorAll('.vt-cor')) { const a = x.closest('a[data-vt]'); if (a) delete a.dataset.vt; x.remove(); } for (const a of document.querySelectorAll('a[data-vt]')) delete a.dataset.vt; bar.remove(); return off(); }
     if (b === none) { list = {}; keep(); return paint(); }
     if (b === copy) {
-      const t = text(); let ok = true;
+      const t = text(Object.keys(list)); let ok = true;
       try { await navigator.clipboard.writeText(t); } catch (x) { const ta = el('textarea', 'position:fixed;left:0;top:0;opacity:0;font-size:16px'); ta.value = t; document.body.append(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); ta.remove(); }
       return paint(ok ? 'Copiado. Abre tu app y toca «Pegar corazones».' : 'No se ha podido copiar. Tócalo otra vez.');
     }
@@ -315,14 +324,17 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   for (const n of EV) window.addEventListener(n, mine, true);
   const loop = setInterval(() => bar.isConnected ? scan() : off(), 1500);
   // Si la página es la de un video, ese se guarda sin tocar nada más.
-  let saved = '';
   if (VIDEO.test(location.pathname) || /^video/.test(meta('meta[property="og:type"]')) || meta('meta[property^="og:video"]')) {
     const k = VIDEO.test(location.pathname) ? location.origin + location.pathname : here, v = document.querySelector('video');
-    list[k] = { a: [], e: '', ...list[k], t: meta('meta[property="og:title"]') || clean(document.title), d: time(parseInt(meta('meta[property="og:video:duration"],meta[property="video:duration"]'), 10) || (v && v.duration)), i: pic(meta('meta[property="og:image"]')), at: Date.now() };
-    detail(k, document); keep(); saved = 'Este video ya está elegido y copiado. Abre tu app y toca «Pegar corazones».';
+    list[k] = { a: [], e: '', ...list[k], s: 0, t: meta('meta[property="og:title"]') || clean(document.title), d: time(parseInt(meta('meta[property="og:video:duration"],meta[property="video:duration"]'), 10) || (v && v.duration)), i: pic(meta('meta[property="og:image"]')), at: Date.now() };
+    detail(k, document);
   }
-  scan(); if (saved) paint(saved + (Object.keys(list).length > 1 ? ' Llevas ' + Object.keys(list).length + '.' : ''));
-  completion(text());
+  // Se mandan los que aún no se han mandado, cien como mucho por vez.
+  const now = Object.keys(list).filter(k => !list[k].s).slice(0, 100), out = now.length ? text(now) : '';
+  for (const k of now) list[k].s = 1;
+  keep();
+  if (now.length) sent = (now.length === 1 ? 'Video enviado' : now.length + ' videos enviados') + ' a tu lista. Saldrá en la app en un minuto. Si el atajo da un error, toca Copiar y pégalo en la app.'.replace('Saldrá', now.length === 1 ? 'Saldrá' : 'Saldrán');
+  scan(); completion(out);
 })();</script>
 <script type="text/plain" id="code">(async () => {
   const videos = new Map(), seen = new Set(), start = Date.now(), lost = new Set();
@@ -519,7 +531,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.16.0',LECTOR='1.6.1';
+const APP='1.17.0',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -858,6 +870,7 @@ const atajo='(() => {\n  let told = false;\n  const done = completion, firstPage
 $('codeview').textContent=atajo;$('cc').onclick=()=>copy(atajo,'Código copiado');
 $('ccm').onclick=()=>copy(mk,'Código del marcador copiado');
 $('cc1').onclick=()=>copy($('code1').textContent,'Código copiado');
+$('ccu').onclick=$('cck').onclick=()=>toast('Primero conecta tu lista.');
 document.addEventListener('click',async e=>{if(e.target.closest('#dcq')){tab('importar');$('hcor').scrollIntoView({block:'start'});return}if(!e.target.closest('[data-pegar]'))return;let t='';
  try{t=(await navigator.clipboard.readText()).trim()}catch(x){tab('importar');$('paste').focus();$('res').textContent='Pega en el cuadro lo que has copiado y toca «Añadir».';return}
  if(!/^#corazones/.test(t)){toast('No hay corazones copiados. En la web, toca Copiar en la barra de abajo.');return}
@@ -929,7 +942,7 @@ function github({repo,clave}){let sha=null,docs={},cb=null,fu={};const viejas=ne
  const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(o)};
  return{
   // Nunca guarda en un repositorio público.
-  async check(){const i=await api(base);if(i.private!==true)throw{code:'public'}},
+  async check(){const i=await api(base);this.nombre=i.full_name||repo;if(i.private!==true)throw{code:'public'}},
   async batch(ops){for(let n=0;;n++){const d=JSON.parse(JSON.stringify(docs));for(const o of ops)if(o.m)d[o.d]={m:{...(d[o.d]&&d[o.d].m),...o.m}};else d[o.d]={a:o.a};
    try{const r=await api(base+'/contents/'+DIR+'/'+FILE,{method:'PUT',body:JSON.stringify({message:'Actualiza la lista',content:b64(JSON.stringify({docs:d})),...(sha?{sha}:{})})});if(sha)viejas.add(sha);sha=r.content.sha;docs=d;emit();return}
    catch(e){if((e.status!==409&&e.status!==422)||n>=4)throw e;await new Promise(r=>setTimeout(r,400*(n+1)+Math.random()*400));await load()}}},
@@ -949,6 +962,9 @@ $('ghf').onsubmit=async e=>{e.preventDefault();const m=$('ghr').value.trim().rep
  catch(x){stopGh();$('ghe').textContent=whyGh(x);say(local)}};
 $('ghx').onclick=()=>{if(ready&&pending().size){toast('Espera a que se guarden los últimos cambios.');return}if(!confirm('Se quitarán la clave y la lista de este dispositivo. Tu repositorio no cambia.'))return;
  stopGh();cfg=null;DL=[];DP=[];TR={};try{localStorage.removeItem(KEY+'-nov')}catch(e){}NV={};ponFuentes(null);base={};S=fresh();scope=null;picked=null;try{localStorage.removeItem(CK);localStorage.removeItem(KEY)}catch(e){}all();paintGh();say(local);tab('importar')};
+// Datos para el atajo de corazones. Salen de este dispositivo al portapapeles, a ningún sitio más.
+$('ccu').onclick=async()=>{if(!cfg){toast('Primero conecta tu lista.');return}await copy('https://api.github.com/repos/'+(live&&live.nombre||cfg.repo)+'/dispatches','Dirección copiada')};
+$('cck').onclick=async()=>{if(!cfg){toast('Primero conecta tu lista.');return}await copy('Bearer '+cfg.clave,'Clave copiada. Pégala solo en tu atajo')};
 paintGh();
 if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista guardada en este dispositivo.':whyGh(e));
  if(e&&(e.code==='public'||e.status===401||e.status===404||e.status===403)){$('ghoff').hidden=false;$('ghr').value=cfg.repo;stopGh()}
@@ -956,7 +972,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='9cb62e0323be';let nueva='';
+const VER='280f58120f9e';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
