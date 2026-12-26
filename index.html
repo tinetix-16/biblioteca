@@ -396,7 +396,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.13.0',LECTOR='1.6.0';
+const APP='1.13.1',LECTOR='1.6.0';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -486,7 +486,7 @@ function molde(h){if(!moldes){const c={};for(const v of S.v)if(v.e)try{const i=i
 const medida=u=>{const w=Math.round(Math.min(innerWidth,1100)),a=Math.round(w*9/16);return u.replace(/\/\d{3,4}\/\d{3,4}(\/?)$/,`/${w}/${a}$1`)};
 // Webs que, según la tarea automática, no dejan ver sus videos fuera de ellas.
 const vetada=h=>Object.values(NV).some(n=>n&&n.m&&Array.isArray(n.m[h])&&!n.m[h][0])&&!molde(h);
-function formas(v){if(!FUERA||!v.e&&vetada(host(v.u)))return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/video-(\w+)\//);if(x.protocol!=='https:')return[];
+function formas(v){if(!FUERA||!v.e&&vetada(host(v.u)))return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/(?:video-|hd-\w+\/)(\w+)\//);if(x.protocol!=='https:')return[];
  const L=m?[o+m[1]+'/',o+m[1]]:n?[o+n[1]+'/']:[];const t=m&&molde(host(v.u)),K=[v.e,t&&t.replace('{id}',m[1])].filter(Boolean);return[...new Set([...K.flatMap(u=>[medida(u),u]),...L])]}catch(e){return[]}}
 const embed=v=>formas(v)[0]||'';
 let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma3'))||{}}catch(e){}
@@ -799,7 +799,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='36197f8d48a7';let nueva='';
+const VER='ef8e463640c6';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
