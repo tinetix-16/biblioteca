@@ -372,7 +372,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.7.2',LECTOR='1.5.4';
+const APP='1.7.3',LECTOR='1.5.4';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -519,10 +519,12 @@ for(const i of['q','dur','sort','site'])$(i).addEventListener('input',()=>{limit
 $('imp').onclick=()=>importar($('paste').value.trim());
 // Una lista larga bloquea el cuadro de texto: se importa sin mostrarla.
 $('paste').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&t.length>8000){e.preventDefault();importar(t.trim())}});
+// Una etiqueta que llega en casi todos los videos de una lista larga es un enlace del menú de la web.
+function sinMenu(L){for(const s of new Set(L.map(v=>host(v.u)))){const V=L.filter(v=>host(v.u)===s&&v.g.length),n=new Map();if(V.length<50)continue;for(const v of V)for(const g of new Set(v.g))n.set(g,(n.get(g)||0)+1);for(const v of V)v.g=v.g.filter(g=>n.get(g)<V.length*.8)}}
 function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la lista.';return}
  let b=null;if(txt[0]==='{')try{b=tidy(JSON.parse(txt))}catch(e){R.textContent='La copia está incompleta o dañada.';return}
  const r=b?{out:b.v,next:''}:read(txt);if(!r.out.length&&!(b&&b.p.length)){R.textContent='No hay enlaces de videos en ese texto. Dice: '+txt.slice(0,120);return}
- let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
+ if(!b)sinMenu(r.out);let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
   if(b){sumar(b.vw);S.nf=[...new Set([...S.nf,...b.nf])];S.ph=[...new Map([...b.ph,...S.ph])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
  $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
  if(b===null&&r.out.length>3)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
@@ -627,7 +629,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='0d9bba00fd3e';let nueva='';
+const VER='dfdf6f240b74';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
