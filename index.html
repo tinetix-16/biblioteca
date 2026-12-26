@@ -43,7 +43,7 @@ pre{max-height:150px;overflow:auto;background:#1b0817;border-radius:10px;padding
 dialog{background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:20px;width:min(92vw,440px);max-height:85vh}dialog::backdrop{background:#0009}
 dialog button{background:var(--bg)}dialog .hot{background:var(--hot)}dialog h2{margin-top:0;overflow-wrap:anywhere}
 #ch label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}#ch input{width:22px;min-height:22px;accent-color:var(--hot)}
-#st{max-width:1240px;margin:10px auto 0;padding:0 max(4vw,16px);color:var(--soft);font-size:14px}
+#top{max-width:1240px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between}#st{margin:0;color:var(--soft);font-size:14px}#ver{background:none;color:var(--soft);font-size:14px;padding:6px 0;flex:none;text-decoration:underline;text-underline-offset:3px}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:440px;background:var(--ink);color:#260d21;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
 #toast button{background:#260d21;color:#fff1f3}
 @media(min-width:740px){
@@ -56,7 +56,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 </style></head><body>
 <nav aria-label="Secciones"><button data-tab="videos">Videos</button><button data-tab="playlists">Playlists</button><button data-tab="actores">Actores</button><button data-tab="buscar">Buscar</button><button data-tab="importar">Añadir</button></nav>
 <main>
-<p id="st" role="status">Abriendo tu lista…</p>
+<div id="top"><p id="st" role="status">Abriendo tu lista…</p><button id="ver"></button></div>
 <section id="s-videos">
 <h1 id="ttl">Mi videoteca</h1>
 <div id="empty" hidden><p>Aún no hay videos. Pega un enlace de cualquier web o importa tu lista de favoritos.</p><button class="hot" data-tab="importar">Añadir videos</button></div>
@@ -107,7 +107,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <li>Abre los marcadores y toca «Exportar favoritos». Cuando termine, toca Copiar.</li>
 <li>Vuelve aquí, pega la lista arriba y añádela.</li></ol>
 <div class="row"><button class="hot" id="ccm">Copiar código del marcador</button></div>
-<h2>Otra opción: un atajo de iPhone</h2><p>Lee tu lista de favoritos con tu sesión de Safari. Se prepara una vez.</p>
+<h2>Otra opción: un atajo de iPhone</h2><p id="lec"></p><p>Lee tu lista de favoritos con tu sesión de Safari. Se prepara una vez.</p>
 <ol>
 <li>En Ajustes, busca Atajos, entra en Avanzado y activa «Permitir ejecutar scripts».</li>
 <li>Copia el código de aquí abajo.</li>
@@ -126,7 +126,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <div class="row"><button id="bk">Copiar mi videoteca</button><button id="wipe">Borrar todo</button></div>
 <textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
 </section></main>
-<dialog id="pl" aria-labelledby="plt"><div id="plf"></div><h2 id="plt"></h2><p id="pli"></p><div class="row"><button class="hot" id="pln">Siguiente</button><button id="plr">Al azar</button><button id="plb">Anterior</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plc">Cerrar</button></div></dialog>
+<dialog id="pl" aria-labelledby="plt"><div id="plf"></div><h2 id="plt"></h2><p id="pli"></p><div class="row"><button class="hot" id="pln">Siguiente</button><button id="plr">Al azar</button><button id="plb">Anterior</button><button id="plx">No se ve</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plc">Cerrar</button></div></dialog>
 <dialog id="dv"><h2>Editar video</h2><label>Título<input id="et"></label><label>Etiquetas, separadas por comas<input id="eg" autocapitalize="off"></label><label>Actores, separados por comas<input id="ea"></label><label>Temas, separados por comas<input id="ec"></label><div id="ch"></div><div class="row" style="margin-top:14px"><button class="hot" id="dvok">Listo</button><button id="del">Quitar video</button></div></dialog>
 <dialog id="dp"><h2>Playlist</h2><label>Nombre<input id="pn" maxlength="60"></label><label>Palabras para llenarla sola (opcional, separadas por comas)<input id="pw" autocapitalize="off"></label><p id="pe" role="alert"></p><div class="row"><button class="hot" id="psave">Guardar</button><button id="pcancel">Cancelar</button><button id="pdel">Eliminar</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
@@ -137,7 +137,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   const box = el('div', 'position:fixed;z-index:2147483647;left:12px;right:12px;top:12px;max-width:520px;margin:auto;padding:18px;border-radius:14px;background:#260d21;color:#fff1f3;font:16px system-ui;text-align:left');
   box.id = 'vt-export';
   const msg = el('div', 'margin-bottom:10px', 'Leyendo tus favoritos. No cierres esta página.');
-  box.append(msg); document.body.append(box);
+  box.append(el('div', 'font-size:13px;opacity:.75;margin-bottom:6px', 'Lector VERSION_LECTOR'), msg); document.body.append(box);
   let total = 0, clues = [];
   const progress = (p, n) => { msg.textContent = 'Leyendo página ' + (p + 1) + '. Llevas ' + n + ' videos. No cierres esta página.'; };
   const finished = (p, c) => { total = p; clues = c; };
@@ -190,8 +190,9 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   };
   const pic = (list, base) => { for (const s of list) try { const u = new URL(s, base); if (s && u.protocol === 'https:' && u.href.length < 400 && !/\.(svg|gif)$/i.test(u.pathname)) return u.href; } catch (e) {} return ''; };
   const result = () => {
-    const rows = [...videos].map(([k, v]) => [v.title, v.time, k, [...v.tags].join(','), [...v.stars].join(','), v.img].join('\t'));
+    const rows = [...videos].map(([k, v]) => [v.title, v.time, k, [...v.tags].join(','), [...v.stars].join(','), v.img, v.emb].join('\t'));
     if (next) rows.push('#siguiente\t' + next);
+    if (rows.length) rows.unshift('#lector\tVERSION_LECTOR');
     return rows.join('\n') || 'No se encontraron videos en ' + location.hostname;
   };
   const origin = location.href.split('#')[0], here = new URL(origin);
@@ -246,7 +247,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
         const title = [a.title, img && img.alt, text.replace(/\d+(:\d\d)+/g, '')].map(clean).sort((p, q) => q.length - p.length)[0];
         const time = [...box.querySelectorAll('*')].filter(e => !e.children.length).map(e => clean(e.textContent)).find(s => /^\d+(:\d\d)+$/.test(s))
           || (clean(box.textContent).match(/(?:^|\s)(\d+(:\d\d)+)/) || ['', ''])[1];
-        const v = videos.get(key) || { title: '', time: '', tags: new Set(), stars: new Set(), img: '' };
+        const v = videos.get(key) || { title: '', time: '', tags: new Set(), stars: new Set(), img: '', emb: '' };
         if (title.length > v.title.length) v.title = title;
         v.time = v.time || time;
         if (!v.img) for (const g of box.querySelectorAll('img')) { v.img = pic(['data-src', 'data-original', 'data-thumb', 'src'].map(k => g.getAttribute(k)), url); if (v.img) break; }
@@ -283,11 +284,13 @@ let to = '';
     } catch (e) {}
     return c; };
   const read = d => {
-    const o = { stars: words(d, /\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/), tags: words(d, /\/(tags?|categor\w+|cat)\/[^/]+/), sure: [], secs: 0, img: '' };
+    const o = { stars: words(d, /\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/), tags: words(d, /\/(tags?|categor\w+|cat)\/[^/]+/), sure: [], secs: 0, img: '', emb: '' };
+    const found = [...d.querySelectorAll('meta[property^="og:video"],meta[name="twitter:player"]')].map(m => m.content);
     for (const s of d.querySelectorAll('script[type="application/ld+json"]')) try {
       const j = JSON.parse(s.textContent);
       for (const v of [].concat(j['@graph'] || j)) {
         if (!/Video/.test(v['@type'])) continue;
+        found.push(v.embedUrl);
         const t = String(v.duration || '').match(/^P?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
         if (t) o.secs = (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0);
         for (const x of [].concat(v.actor || [])) { const n = clean(x.name || (typeof x === 'string' ? x : '')); if (n) o.sure.push(n); }
@@ -295,6 +298,10 @@ let to = '';
     } catch (e) {}
     const m = d.querySelector('meta[property="og:video:duration"],meta[property="video:duration"]'), g = d.querySelector('meta[property="og:image"]');
     o.secs = o.secs || (m && parseInt(m.content, 10)) || 0; o.img = g ? pic([g.content], origin) : '';
+    // Dirección oficial para incrustar, si la página la publica.
+    for (const e of d.querySelectorAll('textarea,input')) found.push(...((e.value || e.textContent || e.getAttribute('value') || '').match(/(?:https?:)?\/\/[^\s"'<>]+/g) || []));
+    const site = here.hostname.split('.').slice(-2).join('.');
+    for (const s of found) try { const u = new URL(s, origin); if (/embed/i.test(u.pathname) && u.hostname.endsWith(site) && u.href.length < 300) { u.protocol = 'https:'; o.emb = u.href; break; } } catch (e) {}
     return o;
   };
   // Los enlaces que salen en casi todas las páginas son el menú de la web. Uno de ellos solo cuenta
@@ -304,12 +311,12 @@ let to = '';
     for (const w in menu) if (n[w] < Math.max(2, all.length * 0.9)) delete menu[w]; };
   const settle = (k, o) => { const ok = c => Object.keys(c).filter(w => !(w in menu) || c[w] > menu[w]);
     const few = raw.size < 5, stars = ok(o.stars), tags = few ? [] : ok(o.tags).slice(0, 25);
-    info[k] = { s: [...new Set([...o.sure, ...(few && stars.length > 6 ? [] : stars)])].slice(0, 15), t: tags, d: o.secs, i: o.img }; };
+    info[k] = { s: [...new Set([...o.sure, ...(few && stars.length > 6 ? [] : stars)])].slice(0, 15), t: tags, d: o.secs, i: o.img, e: o.emb }; };
   const flush = () => { learn(); for (const [k, o] of raw) settle(k, o); keep(); };
   const count = () => list.filter(([k]) => info[k]).length + (menu ? 0 : raw.size);
   const apply = () => { if (!menu && raw.size) { flush(); menu = null; if (raw.size < 5) { const now = info; info = {}; keep(); info = now; } }
     for (const [k, v] of list) { const o = info[k]; if (!o) continue;
-      o.s.forEach(x => v.stars.add(x)); o.t.forEach(x => v.tags.add(x)); v.img = v.img || o.i;
+      o.s.forEach(x => v.stars.add(x)); o.t.forEach(x => v.tags.add(x)); v.img = v.img || o.i; v.emb = o.e || '';
       if (!v.time && o.d) v.time = Math.floor(o.d / 60) + ':' + String(o.d % 60).padStart(2, '0'); }
     return result(); };
   const todo = list.filter(([k]) => !info[k]).map(([k]) => k); let since = 0;
@@ -344,6 +351,8 @@ let to = '';
   details(count(), list.length, apply, true, 0, why);
 })();</script>
 <script>{
+// Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
+const APP='1.5.0',LECTOR='1.5.0';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const fresh=()=>({f:[],nf:[],ph:[],v:[],p:[],gone:[],s:[],e:1});
@@ -351,7 +360,7 @@ let base={},S=fresh(),scope=null,limit=60,cur=null,editing=null,undo=null,timer,
 const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u);
 const okImg=s=>typeof s==='string'&&/^https:\/\/[^\s"'<>]+$/.test(s)&&s.length<400?s:'';
 const fotos=x=>(Array.isArray(x)?x:[]).filter(y=>Array.isArray(y)&&okImg(y[1])).map(y=>[String(y[0]),y[1]]);
-const tidy=d=>({v:(Array.isArray(d.v)?d.v:[]).filter(x=>x&&okUrl(x.u)).map(x=>({u:x.u,t:String(x.t||x.u),d:+x.d||0,o:+x.o||0,g:(Array.isArray(x.g)?x.g:[]).map(String),a:(Array.isArray(x.a)?x.a:[]).map(String),c:(Array.isArray(x.c)?x.c:[]).map(String),i:okImg(x.i)})),
+const tidy=d=>({v:(Array.isArray(d.v)?d.v:[]).filter(x=>x&&okUrl(x.u)).map(x=>({u:x.u,t:String(x.t||x.u),d:+x.d||0,o:+x.o||0,g:(Array.isArray(x.g)?x.g:[]).map(String),a:(Array.isArray(x.a)?x.a:[]).map(String),c:(Array.isArray(x.c)?x.c:[]).map(String),i:okImg(x.i),e:okImg(x.e)})),
  p:(Array.isArray(d.p)?d.p:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),n:String(x.n||'Playlist'),w:(Array.isArray(x.w)?x.w:[]).map(String),i:Array.isArray(x.i)?x.i:[],x:Array.isArray(x.x)?x.x:[]})),gone:Array.isArray(d.gone)?d.gone:[],f:Array.isArray(d.f)?d.f.map(String):[],nf:Array.isArray(d.nf)?d.nf.map(String):[],ph:fotos(d.ph),s:Array.isArray(d.s)?d.s.map(String):[],e:1});
 const host=u=>{try{return new URL(u).hostname.replace(/^(www|m|es)\./,'')}catch(e){return''}};
 try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);S=tidy(d);base=d.b||{}}}catch(e){}
@@ -383,15 +392,19 @@ function draw(){const r=visible(),n=S.v.length;$('empty').hidden=!!n;$('lib').hi
  $('more').hidden=r.length<=limit}
 const FUERA=true;
 const thumb=v=>FUERA&&v.i?`<img src="${esc(v.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
-// Dirección para incrustar, según la forma del enlace.
-const embed=u=>{if(!FUERA)return'';try{const x=new URL(u),m=x.pathname.match(/^\/videos?\/(\d+)\//)||x.pathname.match(/^\/video-(\w+)\//);return m&&x.protocol==='https:'?x.origin+'/embed/'+m[1]+'/':''}catch(e){return''}};
-let now=null,past=[];
-function play(v,back){const s=embed(v.u);if(!s)return false;if(now&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
+// Direcciones posibles para incrustar: la oficial si se conoce y, si no, las que se deducen del enlace.
+function formas(v){if(!FUERA)return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\/([^/]*)/),n=x.pathname.match(/^\/video-(\w+)\//);if(x.protocol!=='https:')return[];
+ const L=m?[...(m[2]?[o+m[1]+'/'+m[2]+'/']:[]),o+m[1],o+m[1]+'/',...(m[2]?[o+m[2]+'-'+m[1]+'/']:[])]:n?[o+n[1]+'/']:[];return[...new Set(v.e?[v.e,...L]:L)]}catch(e){return[]}}
+const embed=v=>formas(v)[0]||'';
+let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma'))||{}}catch(e){}
+let now=null,past=[],otra=-1;
+function play(v,back){const F=formas(v),z=v.e?0:(forma[host(v.u)]||0)%F.length,s=F[now===v&&otra>=0?otra%F.length:z];if(!s)return false;$('plx').hidden=F.length<2;$('plx').textContent=now===v&&otra>=0?'No se ve ('+(otra%F.length+1)+' de '+F.length+')':'No se ve';if(now!==v)otra=-1;if(now&&now!==v&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
  const f=document.createElement('iframe');f.src=s;f.title=v.t;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');$('plf').replaceChildren(f);if(!$('pl').open)$('pl').showModal();return true}
 $('pl').addEventListener('close',()=>{$('plf').replaceChildren();now=null;past=[]});
+$('plx').onclick=()=>{if(!now)return;const F=formas(now),k=host(now.u);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma',JSON.stringify(forma))}catch(e){}}play(now,true)};
 $('plc').onclick=()=>{$('plf').replaceChildren();$('pl').close()};$('plb').onclick=()=>{const v=past.pop();if(v)play(v,true)};
-$('pln').onclick=()=>{const L=visible().filter(v=>embed(v.u)),v=L[(L.indexOf(now)+1)%L.length];if(v)play(v)};
-$('plr').onclick=()=>{const L=visible().filter(v=>embed(v.u)&&v!==now),v=L[Math.floor(Math.random()*L.length)];if(v)play(v)};
+$('pln').onclick=()=>{const L=visible().filter(v=>embed(v)),v=L[(L.indexOf(now)+1)%L.length];if(v)play(v)};
+$('plr').onclick=()=>{const L=visible().filter(v=>embed(v)&&v!==now),v=L[Math.floor(Math.random()*L.length)];if(v)play(v)};
 document.addEventListener('click',e=>{const a=e.target.closest('#list a,#po');if(!a||e.metaKey||e.ctrlKey)return;const v=S.v.find(v=>v.u===a.getAttribute('href'));if(v&&play(v))e.preventDefault()});
 const STOP=new Set('para como pero este esta estos estas con por los las una uno unos unas del que sus the and for with from his her him your you this that are was our out off into gets get got video videos full free part new hot'.split(' '));
 function lists(){$('nop').hidden=!!S.p.length;
@@ -414,10 +427,10 @@ function tab(t){for(const s of['videos','playlists','actores','buscar','importar
 function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 const change=(m,f)=>{const old=JSON.stringify(S);f();save();all();toast(saveOk||live?m:m+', pero no se pudo guardar en este dispositivo',()=>{S=JSON.parse(old);save();all()})};
 const open=s=>{scope=s;limit=60;$('q').value='';$('dur').value='';$('site').value='';picked=null;draw();tab('videos')};
-function read(txt){const out=[];let next='';for(const l of txt.split(/\r?\n/)){const f=l.split('\t');if(f[0]==='#siguiente'){next=okUrl(f[1]||'')?f[1]:'';continue}
+function read(txt){const out=[];let next='',lector='';for(const l of txt.split(/\r?\n/)){const f=l.split('\t');if(f[0]==='#lector'){lector=(f[1]||'').trim();continue}if(f[0]==='#siguiente'){next=okUrl(f[1]||'')?f[1]:'';continue}
  const m=l.match(/https?:\/\/[^\s]+/);if(!m)continue;const u=m[0],i=f.indexOf(u);let t=i>0?f[0].trim():l.replace(u,'').trim();
  if(!t){const s=u.split(/[?#]/)[0].split('/').filter(Boolean).pop();try{t=decodeURIComponent(s)}catch(e){t=s}t=t.replace(/[-_]+/g,' ')}
- const time=(i>1?f[1]:l.replace(u,'')).match(/\d+(:\d\d)+/);out.push({u,t,d:secs(time&&time[0]),g:i>0&&f[i+1]?f[i+1].split(',').map(s=>s.trim()).filter(Boolean):[],a:i>0&&f[i+2]?f[i+2].split(',').map(s=>s.trim()).filter(Boolean):[],c:[],i:i>0?okImg((f[i+3]||'').trim()):''})}return{out,next}}
+ const time=(i>1?f[1]:l.replace(u,'')).match(/\d+(:\d\d)+/);out.push({u,t,d:secs(time&&time[0]),g:i>0&&f[i+1]?f[i+1].split(',').map(s=>s.trim()).filter(Boolean):[],a:i>0&&f[i+2]?f[i+2].split(',').map(s=>s.trim()).filter(Boolean):[],c:[],i:i>0?okImg((f[i+3]||'').trim()):'',e:i>0?okImg((f[i+4]||'').trim()):''})}return{out,next,lector:lector||(out.length>3&&/\t/.test(txt)?'antigua':'')}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.tab)tab(D.tab);if(D.s)change('Sitio quitado',()=>{S.s=S.s.filter(s=>s!==D.s)});
  if(D.open)open({id:D.open});if(D.w)open({w:D.w});if(D.mk)form(null,D.mk);if(D.cara){const L=caras(D.cara),k=norm(D.cara).trim(),u=L[(L.indexOf(cara(D.cara))+1)%L.length];if(u){S.ph=[...S.ph.filter(x=>x[0]!==k),[k,u]];save();stars()}}if(D.nofav){const k=norm(D.nofav).trim();change('Actor quitado',()=>{S.f=S.f.filter(n=>norm(n).trim()!==k);S.nf=[...new Set([...S.nf,k])]})}if(D.edit)form(S.p.find(p=>p.id===D.edit));
@@ -441,16 +454,19 @@ $('paste').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData
 function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la lista.';return}
  let b=null;if(txt[0]==='{')try{b=tidy(JSON.parse(txt))}catch(e){R.textContent='La copia está incompleta o dañada.';return}
  const r=b?{out:b.v,next:''}:read(txt);if(!r.out.length&&!(b&&b.p.length)){R.textContent='No hay enlaces de videos en ese texto. Dice: '+txt.slice(0,120);return}
- let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
+ let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone);for(const v of r.out){const o=by.get(v.u);if(o){o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e}else if(!gone.has(v.u)){S.v.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
   if(b){S.nf=[...new Set([...S.nf,...b.nf])];S.ph=[...new Map([...b.ph,...S.ph])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
  $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
+ if(r.lector&&r.lector!==LECTOR)R.append(' Ojo: el código de tu atajo es '+(r.lector==='antigua'?'antiguo':'la versión '+r.lector)+' y ahora va por la '+LECTOR+'. Cópialo de nuevo aquí abajo para traer imágenes, actores y etiquetas.');
+ if(b===null&&r.out.length>3&&r.lector===LECTOR)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'.');
  if(r.next){const a=document.createElement('a');a.href=r.next;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir donde se quedó';a.style.color='var(--hot)';R.append(' Faltan páginas: abre la siguiente y repite la exportación. ',a)}}
 var copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok);return true}catch(e){toast('No se pudo copiar solo. Selecciona el texto y cópialo.');return false}};
-const mk='javascript:'+encodeURIComponent($('codem').textContent.replace('READER',()=>$('code').textContent));
-const atajo='(() => {\n  let told = false;\n  const done = completion, firstPage = x => { if (!told) { told = true; done(x); } };\n'+$('codem').textContent.replace('READER',()=>$('code').textContent)+'\n})();';
+const mk='javascript:'+encodeURIComponent($('codem').textContent.replace('READER',()=>$('code').textContent).replaceAll('VERSION_LECTOR',LECTOR));
+const atajo='(() => {\n  let told = false;\n  const done = completion, firstPage = x => { if (!told) { told = true; done(x); } };\n'+$('codem').textContent.replace('READER',()=>$('code').textContent).replaceAll('VERSION_LECTOR',LECTOR)+'\n})();';
 $('codeview').textContent=atajo;$('cc').onclick=()=>copy(atajo,'Código copiado');
 $('ccm').onclick=()=>copy(mk,'Código del marcador copiado');
 $('cc1').onclick=()=>copy($('code1').textContent,'Código copiado');
+$('ver').textContent='v'+APP;$('lec').textContent='Versión actual del código: '+LECTOR+'. Es la que debe salir en el recuadro al usar el atajo.';$('ver').onclick=()=>toast('Versión '+APP+', lector '+LECTOR);
 $('bk').onclick=async()=>{const t=JSON.stringify(S);if(!await copy(t,'Copia lista para pegar en Notas')){$('bkt').hidden=false;$('bkt').value=t;$('bkt').select()}};
 $('wipe').onclick=()=>change('Videoteca borrada',()=>{S=fresh();scope=null});
 // --- Base de datos -------------------------------------------------------
@@ -462,7 +478,7 @@ function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const
 const vk=new Map(),vkey=u=>{let k=vk.get(u);if(!k){const n=hash(u);k='v'+n%32+'/'+n.toString(36);vk.set(u,k)}return k},dead=x=>x[1]===2&&x[0]==='';
 const mark=x=>dead(x)?'x':hash(JSON.stringify(x)).toString(36);
 const GONE=['',2];
-function flat(){const m=new Map();for(const u of S.gone)m.set(vkey(u),[u,1]);for(const v of S.v)m.set(vkey(v.u),[v.u,v.t,v.d,v.g,v.o,...(v.i?[v.a,v.c,v.i]:v.c.length?[v.a,v.c]:v.a.length?[v.a]:[])]);
+function flat(){const m=new Map();for(const u of S.gone)m.set(vkey(u),[u,1]);for(const v of S.v)m.set(vkey(v.u),[v.u,v.t,v.d,v.g,v.o,...(v.e?[v.a,v.c,v.i,v.e]:v.i?[v.a,v.c,v.i]:v.c.length?[v.a,v.c]:v.a.length?[v.a]:[])]);
  for(const p of S.p)m.set('p-'+p.id,[p.id,p.n,p.w,p.i,p.x]);m.set('sites',['sites',S.s]);if(S.f.length||S.nf.length||base.stars!==undefined)m.set('stars',['stars',S.f,S.nf,...(S.ph.length?[S.ph]:[])]);return m}
 function pending(){const f=flat(),out=new Map();for(const[k,x]of f)if(mark(x)!==base[k])out.set(k,x);for(const k in base)if(!f.has(k)&&base[k]!=='x')out.set(k,GONE);return out}
 let live=null,ready=false,busy=false,wait=0,tick,docs=new Set();
@@ -479,7 +495,7 @@ async function push(){if(busy||!ready)return;busy=true;try{for(let todo;(todo=pe
   else{wait=Math.min(60000,(wait||1500)*2);say('No se pudo guardar en GitHub. Reintentando…');clearTimeout(tick);tick=setTimeout(push,wait)}}
  busy=false}
 function put(k,x,V,G){if(k[0]==='v'){if(typeof x[1]==='number'){V.delete(k);G.delete(k);if(x[1]===1)G.set(k,x[0]);return}
-  if(!okUrl(x[0]))return;const n={u:x[0],t:String(x[1]),d:+x[2]||0,g:[...(x[3]||[])].map(String),o:+x[4]||0,a:[...(x[5]||[])].map(String),c:[...(x[6]||[])].map(String),i:okImg(x[7])};G.delete(k);const o=V.get(k);if(o)Object.assign(o,n);else V.set(k,n)}
+  if(!okUrl(x[0]))return;const n={u:x[0],t:String(x[1]),d:+x[2]||0,g:[...(x[3]||[])].map(String),o:+x[4]||0,a:[...(x[5]||[])].map(String),c:[...(x[6]||[])].map(String),i:okImg(x[7]),e:okImg(x[8])};G.delete(k);const o=V.get(k);if(o)Object.assign(o,n);else V.set(k,n)}
  else if(k==='stars'){S.f=[...(x[1]||[])].map(String);S.nf=[...(x[2]||[])].map(String);S.ph=fotos(x[3])}
  else if(k==='sites')S.s=[...(x[1]||[])].map(String);
  else{const id=k.slice(2),o=S.p.find(p=>p.id===id);if(dead(x)){S.p=S.p.filter(p=>p.id!==id);return}const n={id,n:String(x[1]),w:[...x[2]],i:[...x[3]],x:[...x[4]]};if(o)Object.assign(o,n);else S.p.push(n)}}
@@ -541,7 +557,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='caa70451bee3';let nueva='';
+const VER='148616f6dfee';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
@@ -549,5 +565,11 @@ function renovar(){if(!nueva||!libre())return;try{const t=JSON.parse(sessionStor
   sessionStorage.setItem('renovada',JSON.stringify([nueva,Date.now()]));sessionStorage.setItem('seccion',(document.querySelector('nav [aria-current]')||{dataset:{}}).dataset.tab||'')}catch(e){return}location.reload()}
 try{const t=sessionStorage.getItem('seccion');if(t){sessionStorage.removeItem('seccion');tab(t)}}catch(e){}
 versiones();setInterval(versiones,300000);setInterval(renovar,15000);document.addEventListener('visibilitychange',()=>document.hidden||versiones());
+$('ver').textContent='v'+APP+' · Actualizar';$('ver').setAttribute('aria-label','Versión '+APP+'. Buscar actualización');
+$('ver').onclick=async()=>{toast('Buscando una versión nueva…');let j;try{j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){toast('No hay conexión. Tienes la '+APP+'.');return}
+ if(j.v===VER){toast('Ya tienes la última versión: '+APP+'.');return}
+ if(busy||pendiente()){toast('Hay cambios guardándose. Prueba en unos segundos.');return}
+ try{for(const k of await caches.keys())if(k.startsWith('app-'))await(await caches.open(k)).delete('./')}catch(e){}location.reload()};
+try{const a=localStorage.getItem(KEY+'-version');if(a&&a!==APP)toast('App actualizada a la versión '+APP);localStorage.setItem(KEY+'-version',APP)}catch(e){}
 }</script>
 </body></html>
