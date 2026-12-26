@@ -175,7 +175,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
 <div id="aj" hidden><h2>Miniaturas</h2><label>Pasar escenas del video<select id="mov"><option value="tocar">Al primer toque; el segundo abre el video<option value="todas">Siempre, todas las que se ven (gasta más datos)<option value="no">Nunca; un toque abre el video</select></label></div>
 </section></main>
-<dialog id="pl" aria-labelledby="plt"><div id="plz"><button id="plx">No se ve</button><button id="pll" aria-pressed="false">Pide login</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plsi" class="cor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 3.5-2.5 7-9.5 12z"/></svg></button><button id="plc" aria-label="Cerrar el video">✕</button></div><div id="plw"><div id="plf"></div><div id="pld"></div><div id="plk"><button id="plb" aria-label="Video anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="plg">Pantalla completa</button><button class="hot" id="pln" aria-label="Video siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></div><h2 id="plt"></h2><p id="pli"></p><div class="row" id="pla" role="group" aria-label="Actores"></div><label>El siguiente será<select id="plm"><option value="orden">El siguiente de la lista<option value="azar">Uno al azar<option value="vistos">De los que más veo<option value="tema">De la misma temática<option value="actor">Con el mismo actor</select></label><p id="plq" role="status"></p></dialog>
+<dialog id="pl" aria-labelledby="plt"><div id="plz"><button id="plx">No se ve</button><button id="pll" aria-pressed="false">Pide login</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plsi" class="cor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 3.5-2.5 7-9.5 12z"/></svg></button><button id="plc" aria-label="Cerrar el video">✕</button></div><div id="plw"><div id="plf"></div><div id="pld"></div><div id="plk"><button id="plb" aria-label="Video anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="plg">Pantalla completa</button><button class="hot" id="pln" aria-label="Video siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></div><h2 id="plt"></h2><p id="pli"></p><div class="row" id="pla" role="group" aria-label="Actores"></div><label>El siguiente será<select id="plm"><option value="azar">Uno al azar, de todos<option value="orden">El siguiente de la lista<option value="vistos">De los que más veo<option value="tema">De la misma temática<option value="actor">Con el mismo actor</select></label><p id="plq" role="status"></p></dialog>
 <dialog id="dv"><h2>Editar video</h2><label>Título<input id="et"></label><label>Etiquetas, separadas por comas<input id="eg" autocapitalize="off"></label><label>Actores, separados por comas<input id="ea"></label><label>Temas, separados por comas<input id="ec"></label><div id="ch"></div><label id="efl" hidden><input type="checkbox" id="efu">Abrir siempre en su web</label><div class="row" style="margin-top:14px"><button class="hot" id="dvok">Listo</button><button id="del">Quitar video</button></div></dialog>
 <dialog id="dtr"><h2 id="dth"></h2><p id="dti">Esta web no deja que la app la lea, pero tu atajo sí puede.</p><ol id="dto2" hidden><li>Solo la primera vez: copia el código nuevo y cámbialo en tu atajo. <button id="dtk">Copiar código</button></li><li>Toca «Abrir la web». Si se abre dentro de la app, toca la brújula para pasar a Safari.</li><li>Toca Compartir y «Leer favoritos». Debe poner «Voy a completar».</li><li>Espera a «Terminado», toca Copiar en el recuadro, vuelve aquí y pega.</li></ol><ol id="dto1"><li>Abre la web y ve a la página que quieras: novedades, una categoría, un actor…</li><li>Toca Compartir y tu atajo «Leer favoritos». Al salir el recuadro ya está copiada la primera página.</li><li>Vuelve aquí y pega.</li></ol><div class="row"><a class="go" id="dta" target="_blank" rel="noopener noreferrer">Abrir la web</a><button class="hot" id="dtp">Pegar</button><button id="dtc">Cerrar</button></div><textarea id="dtx" hidden aria-label="Pega aquí la lista" placeholder="Pega aquí la lista"></textarea><p id="dte" role="status"></p></dialog>
 <dialog id="dp"><h2>Playlist</h2><label>Nombre<input id="pn" maxlength="60"></label><label>Palabras para llenarla sola (opcional, separadas por comas)<input id="pw" autocapitalize="off"></label><p id="pe" role="alert"></p><div class="row"><button class="hot" id="psave">Guardar</button><button id="pcancel">Cancelar</button><button id="pdel">Eliminar</button></div></dialog>
@@ -540,7 +540,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.20.1',LECTOR='1.6.1';
+const APP='1.21.0',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -661,8 +661,8 @@ $('pll').onclick=()=>{const o=now&&mio(now);if(!o)return;const si=!o.l;change(si
 // El reproductor tiene un tamaño fijo en su dirección: se escala para llenar el hueco sin recargarlo.
 // PIE: hueco bajo el reproductor. El punto de su barra sobresale por abajo y el marco lo cortaba. El hueco se ve
 // negro porque el marco lleva color-scheme:light; con el oscuro de la app, el navegador lo pinta de blanco.
-const PIE=12;let tam=null,cola=[],reloj=0,modo='orden';try{modo=localStorage.getItem(KEY+'-modo')||modo}catch(e){}
-if(![...$('plm').options].some(o=>o.value===modo))modo='orden';
+const PIE=12;let tam=null,cola=[],reloj=0,modo='azar';try{modo=localStorage.getItem(KEY+'-modo2')||modo}catch(e){}
+if(![...$('plm').options].some(o=>o.value===modo))modo='azar';
 function encajar(){const f=$('plf').firstChild,w=$('plf').clientWidth,a=$('plf').clientHeight;if(!f||!w)return;$('plf').style.setProperty('--ar',tam?tam[0]/tam[1]:16/9);const[x,y]=tam||[w,a];f.style.width=x+'px';f.style.height=y+'px';f.style.setProperty('--z',Math.min(w/x,a/y))}
 new ResizeObserver(encajar).observe($('plf'));
 function pleno(si){$('pl').classList.toggle('full',si);$('plg').textContent=si?'✕':'Pantalla completa';$('plg').setAttribute('aria-label',si?'Salir de pantalla completa':'Pantalla completa');const c=document.querySelector('meta[name=theme-color]');if(c)c.content=si?'#000000':'#260d21';encajar();
@@ -684,14 +684,15 @@ const rasgos=v=>new Set([...v.c,...v.g,...v.t.split(/[^\p{L}\p{N}]+/u).filter(w=
 function parecidos(v,L){const R=new Map(L.map(x=>[x,rasgos(x)])),n=new Map();for(const s of R.values())for(const w of s)n.set(w,(n.get(w)||0)+1);const mio=rasgos(v);
  return L.filter(x=>x!==v).map(x=>{let p=0;for(const w of R.get(x))if(mio.has(w))p+=Math.log(1+L.length/n.get(w));return[x,p]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0])}
 // Prepara la cola a partir del video abierto, según lo elegido en «El siguiente será».
-function preparar(){if(!now)return;const fuera=DL.includes(now);$('plm').parentElement.hidden=fuera;if(fuera){cola=DL;$('plq').textContent='';$('pln').disabled=cola.length<2;return}const v=now,T=S.v.filter(x=>embed(x)),V=visible().filter(x=>embed(x));let L=null,m='';
- if(modo==='azar')L=barajar(V.filter(x=>x!==v));
+function preparar(){if(!now)return;const fuera=DL.includes(now);$('plm').parentElement.hidden=fuera;if(fuera){cola=modo==='azar'?[now,...barajar(DL.filter(x=>x!==now))]:DL;$('plq').textContent='';$('pln').disabled=cola.length<2;return}const v=now,T=S.v.filter(x=>embed(x)),V=visible().filter(x=>embed(x));let L=null,m='';
+ // Al azar entre todos los guardados, sin mirar los filtros. No repite hasta acabar la vuelta.
+ if(modo==='azar')L=barajar(T.filter(x=>x!==v&&!sinCodigo(x)));
  if(modo==='vistos'){L=T.filter(x=>x!==v&&veces(x)).sort((a,b)=>veces(b)-veces(a));m='Todavía no hay otros videos vistos. Sigo por la lista.'}
  if(modo==='tema'){L=parecidos(v,T);m='No encuentro otros parecidos. Sigo por la lista.'}
  if(modo==='actor'){const A=[...new Set([...v.a,...S.f.filter(n=>has(v,n))])];L=barajar(T.filter(x=>x!==v&&A.some(n=>has(x,n))));m=A.length?'No hay otros videos con '+A.join(' ni ')+'. Sigo por la lista.':'No sé qué actores salen en este. Sigo por la lista.'}
  const vacia=L&&!L.length&&m;$('plq').textContent=vacia?m:L?L.length+(L.length===1?' video en la cola.':' videos en la cola.'):'';
  cola=L&&L.length?[v,...L]:V.includes(v)?V:[v,...V];$('pln').disabled=cola.length<2}
-$('plm').onchange=()=>{modo=$('plm').value;try{localStorage.setItem(KEY+'-modo',modo)}catch(e){}preparar()};
+$('plm').onchange=()=>{modo=$('plm').value;try{localStorage.setItem(KEY+'-modo2',modo)}catch(e){}preparar()};
 $('pln').onclick=()=>{const i=cola.indexOf(now);for(let k=1;k<=cola.length;k++){const v=cola[(i+k)%cola.length];if(v&&v!==now&&play(v))return}};
 document.addEventListener('keydown',e=>{if(!$('pl').open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')$('pln').click();if(e.key==='ArrowLeft')$('plb').click()});
 document.addEventListener('click',e=>{const a=e.target.closest('#list a,#po');if(!a||e.metaKey||e.ctrlKey)return;const v=S.v.find(v=>v.u===a.getAttribute('href'));if(v&&play(v))e.preventDefault()});
@@ -1000,7 +1001,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='647529fb71b5';let nueva='';
+const VER='b285790c5bfb';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
