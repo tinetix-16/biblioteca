@@ -352,7 +352,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.5.1',LECTOR='1.5.0';
+const APP='1.5.2',LECTOR='1.5.0';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const fresh=()=>({f:[],nf:[],ph:[],v:[],p:[],gone:[],s:[],e:1});
@@ -393,15 +393,23 @@ function draw(){const r=visible(),n=S.v.length;$('empty').hidden=!!n;$('lib').hi
 const FUERA=true;
 const thumb=v=>FUERA&&v.i?`<img src="${esc(v.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
 // Direcciones posibles para incrustar: la oficial si se conoce y, si no, las que se deducen del enlace.
+// Si se conoce el código oficial de algún video de esa web, sirve de molde para los demás: se cambia solo el número del video.
+const idDe=u=>{const m=new URL(u).pathname.match(/^\/videos?\/(\d+)\//);return m?m[1]:''};
+let moldes=null;
+function molde(h){if(!moldes){const c={};for(const v of S.v)if(v.e)try{const i=idDe(v.u);if(i&&v.e.includes('/'+i+'/')){const o=c[host(v.u)]=c[host(v.u)]||{},t=v.e.replace('/'+i+'/','/{id}/');o[t]=(o[t]||0)+1}}catch(e){}
+  moldes={};for(const k in c)moldes[k]=Object.entries(c[k]).sort((a,b)=>b[1]-a[1])[0][0]}return moldes[h]||''}
+// Si la dirección acaba en /ancho/alto/, se ajusta a la pantalla.
+const medida=u=>{const w=Math.round(Math.min(innerWidth,1100)),a=Math.round(Math.min(w*9/16,innerHeight*.75));return u.replace(/\/\d{3,4}\/\d{3,4}(\/?)$/,`/${w}/${a}$1`)};
 function formas(v){if(!FUERA)return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/video-(\w+)\//);if(x.protocol!=='https:')return[];
- const L=m?[o+m[1]+'/',o+m[1]]:n?[o+n[1]+'/']:[];return[...new Set(v.e?[v.e,...L]:L)]}catch(e){return[]}}
+ const L=m?[o+m[1]+'/',o+m[1]]:n?[o+n[1]+'/']:[];const t=m&&molde(host(v.u)),K=[v.e,t&&t.replace('{id}',m[1])].filter(Boolean);return[...new Set([...K.flatMap(u=>[medida(u),u]),...L])]}catch(e){return[]}}
 const embed=v=>formas(v)[0]||'';
-let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma2'))||{}}catch(e){}
+let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma3'))||{}}catch(e){}
 let now=null,past=[],otra=-1;
-function play(v,back){const F=formas(v),z=v.e?0:(forma[host(v.u)]||0)%F.length,s=F[now===v&&otra>=0?otra%F.length:z];if(!s)return false;$('plx').hidden=F.length<2;$('plx').textContent=now===v&&otra>=0?'No se ve ('+(otra%F.length+1)+' de '+F.length+')':'No se ve';if(now!==v)otra=-1;if(now&&now!==v&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
+const memo=v=>host(v.u)+(molde(host(v.u))?'*':'');
+function play(v,back){const F=formas(v),z=v.e?0:(forma[memo(v)]||0)%F.length,s=F[now===v&&otra>=0?otra%F.length:z];if(!s)return false;$('plx').hidden=F.length<2;$('plx').textContent=now===v&&otra>=0?'No se ve ('+(otra%F.length+1)+' de '+F.length+')':'No se ve';if(now!==v)otra=-1;if(now&&now!==v&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
  const f=document.createElement('iframe');f.src=s;f.title=v.t;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');$('plf').replaceChildren(f);if(!$('pl').open)$('pl').showModal();return true}
 $('pl').addEventListener('close',()=>{$('plf').replaceChildren();now=null;past=[]});
-$('plx').onclick=()=>{if(!now)return;const F=formas(now),k=host(now.u);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma2',JSON.stringify(forma))}catch(e){}}play(now,true)};
+$('plx').onclick=()=>{if(!now)return;const F=formas(now),k=memo(now);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma3',JSON.stringify(forma))}catch(e){}}play(now,true)};
 $('plc').onclick=()=>{$('plf').replaceChildren();$('pl').close()};$('plb').onclick=()=>{const v=past.pop();if(v)play(v,true)};
 $('pln').onclick=()=>{const L=visible().filter(v=>embed(v)),v=L[(L.indexOf(now)+1)%L.length];if(v)play(v)};
 $('plr').onclick=()=>{const L=visible().filter(v=>embed(v)&&v!==now),v=L[Math.floor(Math.random()*L.length)];if(v)play(v)};
@@ -422,7 +430,7 @@ const caras=n=>{const k=norm(n).trim(),is=v=>v.a.some(a=>norm(a).trim()===k);ret
 const cara=n=>{const s=S.ph.find(x=>x[0]===norm(n).trim());return s?s[1]:caras(n)[0]||''};
 function stars(){const q=norm($('aq').value).trim(),L=S.f.map(n=>({n,c:S.v.filter(v=>has(v,n)).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
  $('noa').hidden=!!L.length;$('stars').innerHTML=L.filter(x=>norm(x.n).includes(q)).slice(0,400).map(x=>{const c=FUERA?cara(x.n):'';return`<li><button class="star" data-w="${esc(x.n)}">${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:FUERA?`<i>${esc(x.n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</i>`:''}<span>${esc(x.n)}</span><small>${x.c}${x.c===1?' video':' videos'}</small></button><div class="row">${FUERA&&caras(x.n).length>1?`<button data-cara="${esc(x.n)}" aria-label="Otra foto de ${esc(x.n)}">Otra foto</button>`:''}<button data-mk="${esc(x.n)}" aria-label="Crear playlist de ${esc(x.n)}">Playlist</button><button data-nofav="${esc(x.n)}" aria-label="Quitar a ${esc(x.n)}">✕</button></div></li>`}).join('')}
-const all=()=>{sites();draw();lists();stars();temas()};
+const all=()=>{moldes=null;sites();draw();lists();stars();temas()};
 function tab(t){for(const s of['videos','playlists','actores','buscar','importar'])$('s-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 const change=(m,f)=>{const old=JSON.stringify(S);f();save();all();toast(saveOk||live?m:m+', pero no se pudo guardar en este dispositivo',()=>{S=JSON.parse(old);save();all()})};
@@ -557,7 +565,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='64e76f99c57a';let nueva='';
+const VER='6fa153fb472c';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
