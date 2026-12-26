@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-
 [hidden]{display:none!important}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line)}
 nav button{flex:1 1 auto;padding:10px 3px;font-size:15px;background:none;color:var(--soft)}
-#list,#stars,#dl{scroll-margin-top:84px}.pags{display:flex;justify-content:center;align-items:center;gap:4px;margin:18px 0}.pags:empty{display:none}.pags button{min-width:40px;min-height:44px;padding:0 4px;font-size:15px}.pags .act{background:var(--hot);color:#260d21;font-weight:700}.pags button:disabled{opacity:.3}.pags .act:disabled{opacity:1}.pags span{padding:0 4px;color:var(--soft);font-size:14px}aside .pags{margin:8px 0 14px}
+#list,#stars,#dl,#hcor{scroll-margin-top:84px}.pags{display:flex;justify-content:center;align-items:center;gap:4px;margin:18px 0}.pags:empty{display:none}.pags button{min-width:40px;min-height:44px;padding:0 4px;font-size:15px}.pags .act{background:var(--hot);color:#260d21;font-weight:700}.pags button:disabled{opacity:.3}.pags .act:disabled{opacity:1}.pags span{padding:0 4px;color:var(--soft);font-size:14px}aside .pags{margin:8px 0 14px}
 nav [aria-current=page]{background:var(--card);color:var(--ink)}
 main>section{max-width:900px;margin:auto;padding:20px max(4vw,16px) 64px}
 h1{font-size:34px;line-height:1.05;margin:4px 0 18px}h2{font-size:21px;line-height:1.2;margin:32px 0 10px}p{margin:0 0 12px;max-width:65ch}
@@ -110,6 +110,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <section id="s-buscar" class="panel" hidden>
 <h1>Descubrir</h1>
 <input id="wq" type="search" placeholder="Qué quieres encontrar" aria-label="Buscar en tus sitios">
+<div id="dcor"><p>Elige videos en su propia web y tráelos aquí.</p><div class="row" id="dcw"></div></div>
 <div id="dz" hidden><div id="dzona"><aside id="dmenu" aria-label="Elegir temas y actores"><div id="dmcab"><h2>Explorar</h2><button id="dmx">Ocultar</button></div><input id="dmq" type="search" placeholder="Tema o actor" aria-label="Buscar tema o actor"><div id="dml"></div></aside><div id="dfondo"></div>
 <div id="dcont"><div class="row" id="dm" role="group" aria-label="Qué mostrar"><button id="dmt" aria-expanded="false" aria-controls="dmenu">Temas</button><button data-desc="nuevos">Últimos</button><button data-desc="para">Para ti</button><button data-desc="actores">Actores</button><button data-desc="top">Populares</button><button data-desc="azar">Al azar</button></div>
 <div class="row" id="ds" role="group" aria-label="De qué webs"></div><div class="row" id="dact"></div><p id="dq" role="status"></p><ul id="dl"></ul><div id="dmas" class="pags" role="navigation" aria-label="Páginas de resultados"></div></div></div></div><div class="row" id="dt"></div>
@@ -125,7 +126,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <div id="ghon" hidden><p id="ghn"></p><div class="row" style="margin-bottom:28px"><button id="ghx">Desconectar y borrar de este dispositivo</button></div></div>
 <h1>Añadir videos</h1>
 <label for="paste">Pega uno o varios enlaces de cualquier web, o la lista que copió un atajo</label><textarea id="paste" autocapitalize="off" spellcheck="false" placeholder="https://"></textarea>
-<div class="row" style="margin-top:8px"><button class="hot" id="imp">Añadir a mi videoteca</button></div>
+<div class="row" style="margin-top:8px"><button class="hot" id="imp">Añadir a mi videoteca</button><button data-pegar>Pegar corazones</button></div>
 <p id="res" role="status" style="margin-top:12px"></p>
 <div id="falta" hidden><h2>Completar los que faltan</h2><p id="faltan"></p><div class="row" id="faltab"></div></div>
 <h2>Exportar tus favoritos de una web</h2>
@@ -147,9 +148,13 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <li>En los detalles del atajo, activa «Mostrar en la hoja para compartir». Arriba, deja que reciba solo páginas web de Safari.</li>
 </ol>
 <div class="row"><button class="hot" id="cc">Copiar código</button></div><pre id="codeview" tabindex="0"></pre>
-<h2>Guardar un video de cualquier web</h2>
-<p>Duplica el atajo anterior, llámalo «Guardar video» y cambia su código por este. Con un video abierto en Safari, toca Compartir, elige el atajo y pega aquí el resultado. Hazlo de uno en uno: cada copia sustituye a la anterior.</p>
-<div class="row"><button class="hot" id="cc1">Copiar código de guardar</button></div>
+<h2 id="hcor">Atajo «Mis corazones»</h2>
+<p>Pone un corazón sobre cada video de la web que estés viendo en Safari, para elegirlos ahí mismo. Se prepara una vez.</p>
+<ol><li>Copia el código. <button id="cc1">Copiar código de corazones</button></li>
+<li>En Atajos, mantén pulsado «Leer favoritos», toca Duplicar y llama a la copia «Mis corazones».</li>
+<li>Ábrela, borra el código que tiene y pega este. Lo demás se queda igual.</li></ol>
+<p>Para usarlo, abre una web en Safari y toca Compartir y «Mis corazones». Si la página es la de un video, ese se elige solo. En una lista, toca los corazones y después Copiar. Vuelve aquí y toca «Pegar corazones».</p>
+<p>Si cambias de página, vuelve a tocar el atajo. Lo elegido se conserva tres días en esa web.</p>
 <h2>Cómo usar el atajo de favoritos</h2>
 <ol><li>En Safari, inicia sesión y abre la primera página de tus favoritos.</li><li>Toca Compartir y elige «Leer favoritos». Verás un recuadro en la página: primero lee todas las páginas y luego los actores, etiquetas e imágenes de cada video. Espera a que ponga «Terminado» y toca Copiar. Si se corta, repítelo: sigue desde donde se quedó.</li><li>Vuelve aquí y pega la lista. Solo se suman los videos nuevos.</li></ol>
 <h2>Copia de seguridad</h2><p>La lista se guarda en tu repositorio privado y se ve en todos los dispositivos que conectes. Para tener una copia aparte, guarda el texto en Notas; para recuperarla, pégalo en el cuadro de arriba. «Borrar todo» la borra en todos los dispositivos.</p>
@@ -203,13 +208,121 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
   READER
 })();</script>
 <script type="text/plain" id="code1">(() => {
-  const m = s => { const e = document.querySelector(s); return e ? (e.content || e.getAttribute('href') || '') : ''; };
+  // Corazones: pone un corazón sobre cada video de la página. Los elegidos se quedan en esta web hasta copiarlos.
+  const KEEP = 'vt-corazones', DAYS = 3 * 864e5, here = location.href.split('#')[0];
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-  const v = document.querySelector('video');
-  let d = parseInt(m('meta[property="og:video:duration"],meta[property="video:duration"]'), 10) || (v && isFinite(v.duration) ? Math.round(v.duration) : 0);
-  const time = d ? Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') : '';
-  const pick = re => [...new Set([...document.querySelectorAll('a[href]')].filter(a => re.test(a.pathname)).map(a => clean(a.textContent).replace(/,/g, ' ')).filter(s => s && s.length < 40))].slice(0, 20).join(',');
-  completion([clean(m('meta[property="og:title"]') || document.title), time, location.href.split('#')[0], pick(/\/(tags?|categor\w+|cat)\/[^/]+/), pick(/\/(p\w{3}-?stars?|models?|actors?|performers?)\/[^/]+/)].join('\t'));
+  const meta = s => { const e = document.querySelector(s); return e ? clean(e.content || e.getAttribute('href')) : ''; };
+  const pic = s => { try { const u = new URL(s, here); return s && u.protocol === 'https:' && u.href.length < 400 && !/\.(svg|gif)$/i.test(u.pathname) ? u.href : ''; } catch (e) { return ''; } };
+  const time = d => d > 0 && isFinite(d) ? Math.floor(d / 60) + ':' + String(Math.round(d) % 60).padStart(2, '0') : '';
+  const VIDEO = /\/(videos?\/\d+|video-\w+|hd-\w+\/\w+)/;
+  let list = {};
+  try { list = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) {}
+  for (const k in list) if (!(Date.now() - list[k].at < DAYS)) delete list[k];
+  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(list)); } catch (e) {} };
+  const text = () => ['#corazones', ...Object.keys(list).sort((a, b) => list[b].at - list[a].at).map(k => { const v = list[k]; return [v.t, v.d, k, '', (v.a || []).join(','), v.i, v.e].map(x => clean(x)).join('\t'); })].join('\n');
+  // Hay webs que solo enlazan a otras y llevan la dirección del video en base64 dentro del enlace.
+  const inside = l => {
+    l = l.replace(/[^\w+/-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    for (let i = 0; i < 4; i++) {
+      const t = l.slice(i); let b = ''; try { b = atob(t.slice(0, t.length - t.length % 4)); } catch (e) { continue; }
+      const m = b.match(/https?:\/\/[\x21-\x7e]+/); if (!m) continue;
+      const k = m.index, c = n => b.charCodeAt(n), n = k > 1 && c(k - 2) === 0xd9 ? c(k - 1) : k && c(k - 1) > 0xa0 && c(k - 1) < 0xc0 ? c(k - 1) - 0xa0 : 0;
+      const u = n > 10 && n <= m[0].length ? m[0].slice(0, n) : m[0];
+      if (/https?:\/\/(join|nats|tour\d*)\.|\/track\/|\.partners\/|[?&](aff|code|promo|uid|w)=/i.test(u)) return '';
+      const [p, q] = u.split('?'), r = (q || '').split('&').filter(x => x && !/^(utm_|sub|trx)/.test(x)).join('&');
+      return p + (r ? '?' + r : '');
+    }
+    return '';
+  };
+  const target = a => {
+    try {
+      const u = new URL(a.getAttribute('href'), here);
+      if (!/^https?:$/.test(u.protocol)) return '';
+      if (/^\/out\/?$/.test(u.pathname)) return inside(u.searchParams.get('l') || '');
+      return u.origin === location.origin ? u.origin + u.pathname + (VIDEO.test(u.pathname) ? '' : u.search) : '';
+    } catch (e) { return ''; }
+  };
+  // El código del reproductor y los actores están en la página del video.
+  const detail = (k, d) => {
+    const id = (new URL(k).pathname.match(/^\/videos?[\/-](\w+)/) || [])[1], v = list[k]; if (!v) return;
+    const all = id ? (d.documentElement.innerHTML.replace(/\\\//g, '/').match(/(?:(?:https?:)?\/\/[\w.-]+)?\/embed\/[\w\/-]+/g) || []) : [];
+    const ok = all.map(s => { try { const u = new URL(s, k); u.protocol = 'https:'; return u.hostname === new URL(k).hostname && u.pathname.split('/').includes(id) ? u.href : ''; } catch (e) { return ''; } }).filter(Boolean);
+    v.e = ok.sort((a, b) => b.split('/').length - a.split('/').length)[0] || v.e || '';
+    const who = [...new Set([...d.querySelectorAll('a[href]')].filter(a => !a.closest('nav,header,footer') && /\/([a-z]*-?stars?|models?|actors?|performers?)\/[^\/]+/.test(a.getAttribute('href'))).map(a => clean(a.textContent).replace(/,/g, ' ')).filter(s => s && s.length < 40))];
+    if (who.length && who.length < 9) v.a = who;
+    const g = d.querySelector('meta[property="og:image"]'); v.i = v.i || pic(g && g.content);
+    const m = d.querySelector('meta[property="og:video:duration"],meta[property="video:duration"]'); v.d = v.d || time(m && parseInt(m.content, 10));
+    keep();
+  };
+  for (const e of document.querySelectorAll('.vt-cor,#vt-barra')) e.remove();
+  for (const a of document.querySelectorAll('a[data-vt]')) delete a.dataset.vt;
+  const el = (t, s, x) => { const e = document.createElement(t); e.style.cssText = s; if (x) e.textContent = x; return e; };
+  const B = 'all:initial;box-sizing:border-box;font:700 16px system-ui;padding:0 14px;height:46px;border-radius:12px;text-align:center;cursor:pointer;';
+  const bar = el('div', 'all:initial;position:fixed;z-index:2147483647;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:auto;padding:12px;border-radius:16px;background:#260d21;box-shadow:0 4px 24px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center');
+  bar.id = 'vt-barra';
+  const say = el('div', 'all:initial;flex:1 1 100%;font:16px/1.35 system-ui;color:#fff1f3'), copy = el('button', B + 'flex:1;background:#ff7657;color:#260d21'),
+    none = el('button', B + 'background:#4a2142;color:#fff1f3', 'Vaciar'), bye = el('button', B + 'background:#4a2142;color:#fff1f3', '✕');
+  say.setAttribute('role', 'status'); bye.setAttribute('aria-label', 'Cerrar');
+  bar.append(say, copy, none, bye); document.body.append(bar);
+  let hearts = 0;
+  const paint = m => {
+    const n = Object.keys(list).length;
+    say.textContent = m || (n ? n + (n === 1 ? ' video elegido.' : ' videos elegidos.') + ' Sigue eligiendo o toca Copiar.' : hearts ? 'Toca el corazón de los videos que quieras guardar.' : 'No veo videos en esta página.');
+    copy.textContent = 'Copiar ' + n; copy.style.display = none.style.display = n ? 'block' : 'none';
+    for (const h of document.querySelectorAll('.vt-cor')) { const y = h.dataset.u in list; if (h.getAttribute('aria-pressed') !== String(y)) { h.setAttribute('aria-pressed', y); h.firstChild.style.fill = y ? '#ff2d46' : 'none'; h.firstChild.style.stroke = y ? '#ff2d46' : '#fff'; } }
+  };
+  const scan = () => {
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (a.dataset.vt) continue;
+      const img = a.querySelector('img'), k = img && target(a); if (!k) continue;
+      let box = a, d = '';
+      for (let i = 0; i < 5 && box && box.tagName !== 'BODY' && !d; i++, box = box.parentElement) {
+        if (i && [...box.querySelectorAll('a[href]')].some(b => b.querySelector('img') && ![k, ''].includes(target(b)))) break;
+        const t = [...box.querySelectorAll('*')].find(e => !e.children.length && /^\d+(:\d\d)+$/.test(clean(e.textContent))); d = t ? clean(t.textContent) : '';
+      }
+      if (!d && !VIDEO.test(new URL(k).pathname)) continue;
+      a.dataset.vt = 1; hearts++;
+      const at = img.closest('picture') ? img.closest('picture').parentElement : img.parentElement;
+      if (getComputedStyle(at).position === 'static') at.style.position = 'relative';
+      const h = el('button', 'all:initial;position:absolute;z-index:2147483000;right:4px;top:4px;width:46px;height:46px;border-radius:50%;background:#1b0817d9;display:grid;place-items:center;cursor:pointer;touch-action:manipulation');
+      h.className = 'vt-cor'; h.dataset.u = k; h.setAttribute('aria-label', 'Guardar en mi lista');
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      s.setAttribute('viewBox', '0 0 24 24'); s.style.cssText = 'width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;pointer-events:none'; p.setAttribute('d', 'M12 20.5C5 15.5 2.5 12 2.5 8.5A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.2c0 3.5-2.5 7-9.5 12z'); s.append(p); h.append(s);
+      h.vt = () => ({ t: [a.title, img.alt, clean(a.textContent).replace(/\d+(:\d\d)+/g, '')].map(clean).sort((x, y) => y.length - x.length)[0] || '', d, i: ['data-src', 'data-original', 'data-thumb', 'src'].map(n => pic(img.getAttribute(n))).find(Boolean) || '' });
+      at.append(h);
+    }
+    paint();
+  };
+  // Se escucha antes que la web para que tocar el corazón no abra el video ni anuncios.
+  const mine = async e => {
+    if (!bar.isConnected) return off();
+    const h = e.target.closest && e.target.closest('.vt-cor,#vt-barra'); if (!h) return;
+    e.stopImmediatePropagation(); if (e.type !== 'click') return; e.preventDefault();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b === bye) { for (const x of document.querySelectorAll('.vt-cor')) { const a = x.closest('a[data-vt]'); if (a) delete a.dataset.vt; x.remove(); } for (const a of document.querySelectorAll('a[data-vt]')) delete a.dataset.vt; bar.remove(); return off(); }
+    if (b === none) { list = {}; keep(); return paint(); }
+    if (b === copy) {
+      const t = text(); let ok = true;
+      try { await navigator.clipboard.writeText(t); } catch (x) { const ta = el('textarea', 'position:fixed;left:0;top:0;opacity:0;font-size:16px'); ta.value = t; document.body.append(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); ta.remove(); }
+      return paint(ok ? 'Copiado. Abre tu app y toca «Pegar corazones».' : 'No se ha podido copiar. Tócalo otra vez.');
+    }
+    const k = b.dataset.u; if (k in list) { delete list[k]; keep(); return paint(); }
+    list[k] = { ...b.vt(), e: '', a: [], at: Date.now() }; keep(); paint();
+    if (new URL(k).origin === location.origin) try { const r = await fetch(k, { credentials: 'include' }); if (r.ok) detail(k, new DOMParser().parseFromString(await r.text(), 'text/html')); } catch (x) {}
+  };
+  const EV = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+  const off = () => { clearInterval(loop); for (const n of EV) window.removeEventListener(n, mine, true); };
+  for (const n of EV) window.addEventListener(n, mine, true);
+  const loop = setInterval(() => bar.isConnected ? scan() : off(), 1500);
+  // Si la página es la de un video, ese se guarda sin tocar nada más.
+  let saved = '';
+  if (VIDEO.test(location.pathname) || /^video/.test(meta('meta[property="og:type"]')) || meta('meta[property^="og:video"]')) {
+    const k = VIDEO.test(location.pathname) ? location.origin + location.pathname : here, v = document.querySelector('video');
+    list[k] = { a: [], e: '', ...list[k], t: meta('meta[property="og:title"]') || clean(document.title), d: time(parseInt(meta('meta[property="og:video:duration"],meta[property="video:duration"]'), 10) || (v && v.duration)), i: pic(meta('meta[property="og:image"]')), at: Date.now() };
+    detail(k, document); keep(); saved = 'Este video ya está elegido y copiado. Abre tu app y toca «Pegar corazones».';
+  }
+  scan(); if (saved) paint(saved + (Object.keys(list).length > 1 ? ' Llevas ' + Object.keys(list).length + '.' : ''));
+  completion(text());
 })();</script>
 <script type="text/plain" id="code">(async () => {
   const videos = new Map(), seen = new Set(), start = Date.now(), lost = new Set();
@@ -406,7 +519,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.15.0',LECTOR='1.6.1';
+const APP='1.16.0',LECTOR='1.6.1';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -686,7 +799,8 @@ function lists(){$('nop').hidden=!!S.p.length;
  $('auto').innerHTML=top.map(([w])=>`<button data-w="${esc(w)}">${esc(w)} <small>${S.v.filter(v=>has(v,w)).length}</small></button>`).join('')||'<p>Aparecerán cuando importes videos.</p>'}
 function sites(){const c={};for(const v of S.v)c[host(v.u)]=(c[host(v.u)]||0)+1;const o=$('site').value;
  $('site').innerHTML='<option value="">Todos los sitios</option>'+Object.keys(c).sort().map(s=>`<option value="${esc(s)}">${esc(s)} (${c[s]})</option>`).join('');$('site').value=c[o]?o:'';look()}
-function look(){const q=$('wq').value.trim();$('sites').innerHTML=S.s.map(s=>`<li><a class="go" target="_blank" rel="noopener noreferrer" href="${esc(q?'https://www.google.com/search?q='+encodeURIComponent('site:'+s+' '+q):'https://'+s)}">${esc((q?'Buscar en ':'Abrir ')+s)}</a><button data-s="${esc(s)}" aria-label="Quitar ${esc(s)}">Quitar</button></li>`).join('')}
+// Webs que se exploran en Safari con el atajo de corazones.
+function look(){const q=$('wq').value.trim();$('dcw').innerHTML=S.s.map(s=>`<a class="go" target="_blank" rel="noopener noreferrer" href="https://${esc(s)}">${esc(s)} ↗</a>`).join('')+'<button class="hot" data-pegar>Pegar corazones</button><button id="dcq">Cómo funciona</button>';$('sites').innerHTML=S.s.map(s=>`<li><a class="go" target="_blank" rel="noopener noreferrer" href="${esc(q?'https://www.google.com/search?q='+encodeURIComponent('site:'+s+' '+q):'https://'+s)}">${esc((q?'Buscar en ':'Abrir ')+s)}</a><button data-s="${esc(s)}" aria-label="Quitar ${esc(s)}">Quitar</button></li>`).join('')}
 function temas(){const c=new Map();for(const v of S.v)for(const t of v.c)c.set(t,(c.get(t)||0)+1);
  $('temas').innerHTML=[...c].sort((a,b)=>b[1]-a[1]).map(([t])=>`<button data-w="${esc(t)}">${esc(t)} <small>${S.v.filter(v=>has(v,t)).length}</small></button>`).join('')}
 // Fotos posibles de un actor: miniaturas de sus videos, primero donde figura con menos compañeros.
@@ -699,10 +813,10 @@ function tab(t){for(const s of['videos','playlists','actores','buscar','importar
 function toast(m,u){undo=u||null;$('toast').hidden=false;$('toast').children[0].textContent=m;$('toast').children[1].hidden=!u;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 const change=(m,f)=>{const old=JSON.stringify(S);f();save();all();toast(saveOk||live?m:m+', pero no se pudo guardar en este dispositivo',()=>{S=JSON.parse(old);save();all()})};
 const open=s=>{scope=s;elegidas.clear();P.v=1;$('q').value='';$('dur').value='';$('site').value='';picked=null;draw();tab('videos')};
-function read(txt){const out=[],borrados=[];let next='',lector='',completar=false;for(const l of txt.split(/\r?\n/)){const f=l.split('\t');if(f[0]==='#completar'){completar=true;continue}if(f[0]==='#borrado'){if(f[1])borrados.push(f[1]);continue}if(f[0]==='#lector'){lector=(f[1]||'').trim();continue}if(f[0]==='#siguiente'){next=okUrl(f[1]||'')?f[1]:'';continue}
+function read(txt){const out=[],borrados=[];let next='',lector='',completar=false,corazones=false;for(const l of txt.split(/\r?\n/)){const f=l.split('\t');if(f[0]==='#completar'){completar=true;continue}if(f[0]==='#corazones'){corazones=true;continue}if(f[0]==='#borrado'){if(f[1])borrados.push(f[1]);continue}if(f[0]==='#lector'){lector=(f[1]||'').trim();continue}if(f[0]==='#siguiente'){next=okUrl(f[1]||'')?f[1]:'';continue}
  const m=l.match(/https?:\/\/[^\s]+/);if(!m)continue;const u=m[0],i=f.indexOf(u);let t=i>0?f[0].trim():l.replace(u,'').trim();
  if(!t){const s=u.split(/[?#]/)[0].split('/').filter(Boolean).pop();try{t=decodeURIComponent(s)}catch(e){t=s}t=t.replace(/[-_]+/g,' ')}
- const time=(i>1?f[1]:l.replace(u,'')).match(/\d+(:\d\d)+/);out.push({u,t,d:secs(time&&time[0]),g:i>0&&f[i+1]?f[i+1].split(',').map(s=>s.trim()).filter(Boolean):[],a:i>0&&f[i+2]?f[i+2].split(',').map(s=>s.trim()).filter(Boolean):[],c:[],i:i>0?okImg((f[i+3]||'').trim()):'',e:i>0?okImg((f[i+4]||'').trim()):''})}return{out,next,completar,borrados,lector:lector||(out.length>3&&/\t/.test(txt)?'antigua':'')}}
+ const time=(i>1?f[1]:l.replace(u,'')).match(/\d+(:\d\d)+/);out.push({u,t,d:secs(time&&time[0]),g:i>0&&f[i+1]?f[i+1].split(',').map(s=>s.trim()).filter(Boolean):[],a:i>0&&f[i+2]?f[i+2].split(',').map(s=>s.trim()).filter(Boolean):[],c:[],i:i>0?okImg((f[i+3]||'').trim()):'',e:i>0?okImg((f[i+4]||'').trim()):''})}return{out,next,completar,corazones,borrados,lector:lector||(!corazones&&out.length>3&&/\t/.test(txt)?'antigua':'')}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.tab)tab(D.tab);if(D.s)change('Sitio quitado',()=>{S.s=S.s.filter(s=>s!==D.s)});
  if(D.open)open({id:D.open});if(D.w){if($('pl').open)$('pl').close();open({w:D.w})}if(D.mk)form(null,D.mk);if(D.cara){const L=caras(D.cara),k=norm(D.cara).trim(),u=L[(L.indexOf(cara(D.cara))+1)%L.length];if(u){S.ph=[...S.ph.filter(x=>x[0]!==k),[k,u]];save();stars()}}if(D.nofav){const k=norm(D.nofav).trim();change('Actor quitado',()=>{S.f=S.f.filter(n=>norm(n).trim()!==k);S.nf=[...new Set([...S.nf,k])]})}if(D.edit)form(S.p.find(p=>p.id===D.edit));
@@ -729,12 +843,12 @@ $('paste').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData
 function sinMenu(L){for(const s of new Set(L.map(v=>host(v.u)))){const V=L.filter(v=>host(v.u)===s&&v.g.length),n=new Map();if(V.length<50)continue;for(const v of V)for(const g of new Set(v.g))n.set(g,(n.get(g)||0)+1);for(const v of V)v.g=v.g.filter(g=>n.get(g)<V.length*.8)}}
 function importar(txt){const R=$('res');if(!txt){R.textContent='Pega primero la lista.';return}
  let b=null;if(txt[0]==='{')try{b=tidy(JSON.parse(txt))}catch(e){R.textContent='La copia está incompleta o dañada.';return}
- const r=b?{out:b.v,next:''}:read(txt);if(r.completar){const y=new Set(S.v.map(v=>v.u));r.out=r.out.filter(v=>y.has(v.u))}if(!r.out.length&&!(b&&b.p.length)){R.textContent='No hay enlaces de videos en ese texto. Dice: '+txt.slice(0,120);return}
- if(!b)sinMenu(r.out);let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one)S.gone=S.gone.filter(u=>u!==r.out[0].u);const gone=new Set(S.gone),delante=[],tras=new Map(),nuevos=new Set();let previo=null;for(const v of r.out){const o=by.get(v.u);if(o){if(!nuevos.has(o))previo=o;o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e;if(v.e&&o.l===2)o.l=0}else if(!gone.has(v.u)){nuevos.add(v);if(b&&v.o)S.v.push(v);else if(previo)tras.set(previo,[...(tras.get(previo)||[]),v]);else delante.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!S.s.includes(s))S.s.push(s)}}
+ const r=b?{out:b.v,next:''}:read(txt);if(r.completar){const y=new Set(S.v.map(v=>v.u));r.out=r.out.filter(v=>y.has(v.u))}if(r.corazones&&!r.out.length){R.textContent='No has elegido ningún video. Toca algún corazón en la web y después Copiar.';return}if(!r.out.length&&!(b&&b.p.length)){R.textContent='No hay enlaces de videos en ese texto. Dice: '+txt.slice(0,120);return}
+ if(!b&&!r.corazones)sinMenu(r.out);let n=0;change('Importación terminada',()=>{const by=new Map(S.v.map(v=>[v.u,v])),one=!b&&r.out.length===1;if(one||r.corazones){const E=new Set(r.out.map(v=>v.u));S.gone=S.gone.filter(u=>!E.has(u))}const gone=new Set(S.gone),delante=[],tras=new Map(),nuevos=new Set();let previo=null;for(const v of r.out){const o=by.get(v.u);if(o){if(!nuevos.has(o))previo=o;o.d=o.d||v.d;o.g=[...new Set([...o.g,...v.g])];o.a=[...new Set([...o.a,...v.a])];if(!o.c.length)o.c=v.c;o.i=v.i||o.i;o.e=v.e||o.e;if(v.e&&o.l===2)o.l=0}else if(!gone.has(v.u)){nuevos.add(v);if(b&&v.o)S.v.push(v);else if(previo)tras.set(previo,[...(tras.get(previo)||[]),v]);else delante.push(v);by.set(v.u,v);n++;const s=host(v.u);if(!r.corazones&&!S.s.includes(s))S.s.push(s)}}
   S.v=[...delante,...S.v.sort((x,y)=>x.o-y.o).flatMap(v=>[v,...(tras.get(v)||[])])];
   if(b){sumar(b.vw);S.nf=[...new Set([...S.nf,...b.nf])];S.ph=[...new Map([...b.ph,...S.ph])];S.f=[...new Set([...S.f,...b.f])];for(const p of b.p)if(!S.p.some(x=>x.id===p.id))S.p.push(p);S.gone=[...new Set([...S.gone,...b.gone.filter(u=>!by.has(u))])]}});
  $('paste').value='';R.textContent=n+(n===1?' video nuevo. ':' videos nuevos. ')+'Tienes '+S.v.length+' en total.';
- if(b===null&&r.out.length>3)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
+ if(b===null&&!r.corazones&&r.out.length>3)R.append(' Con imagen: '+r.out.filter(v=>v.i).length+'. Con actores: '+r.out.filter(v=>v.a.length).length+'. Con etiquetas: '+r.out.filter(v=>v.g.length).length+'. Con reproductor: '+r.out.filter(v=>v.e).length+'.');
  if(r.lector&&r.lector!==LECTOR)R.append(' La lista se ha importado bien; no hace falta repetirla. Hay un código más nuevo para el atajo (el tuyo es '+(r.lector==='antigua'?'de una versión anterior':'el '+r.lector)+', el actual es el '+LECTOR+'): cópialo antes de la próxima vez.');
  const B=new Set(r.borrados||[]),Q=S.v.filter(v=>B.has(v.u));if(Q.length){const q=document.createElement('button');q.textContent='Quitar los '+Q.length+' de mi lista';q.onclick=()=>{q.remove();change(Q.length+' videos quitados',()=>{S.v=S.v.filter(v=>!B.has(v.u));S.gone=[...new Set([...S.gone,...B])]})};R.append(' '+Q.length+(Q.length===1?' ya no existe':' ya no existen')+' en la web. ',q)}
  if(r.next){const a=document.createElement('a');a.href=r.next;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir donde se quedó';a.style.color='var(--hot)';R.append(' Faltan páginas: abre la siguiente y repite la exportación. ',a)}}
@@ -744,6 +858,10 @@ const atajo='(() => {\n  let told = false;\n  const done = completion, firstPage
 $('codeview').textContent=atajo;$('cc').onclick=()=>copy(atajo,'Código copiado');
 $('ccm').onclick=()=>copy(mk,'Código del marcador copiado');
 $('cc1').onclick=()=>copy($('code1').textContent,'Código copiado');
+document.addEventListener('click',async e=>{if(e.target.closest('#dcq')){tab('importar');$('hcor').scrollIntoView({block:'start'});return}if(!e.target.closest('[data-pegar]'))return;let t='';
+ try{t=(await navigator.clipboard.readText()).trim()}catch(x){tab('importar');$('paste').focus();$('res').textContent='Pega en el cuadro lo que has copiado y toca «Añadir».';return}
+ if(!/^#corazones/.test(t)){toast('No hay corazones copiados. En la web, toca Copiar en la barra de abajo.');return}
+ importar(t);const m=$('res').textContent;if(/elegido ningún/.test(m))toast(m);else $('toast').children[0].textContent=m});
 $('ver').textContent='v'+APP;$('lec').textContent='Versión actual del código: '+LECTOR+'. Es la que debe salir en el recuadro al usar el atajo.';$('ver').onclick=()=>toast('Versión '+APP+', lector '+LECTOR);
 $('bk').onclick=async()=>{const t=JSON.stringify(S);if(!await copy(t,'Copia lista para pegar en Notas')){$('bkt').hidden=false;$('bkt').value=t;$('bkt').select()}};
 $('wipe').onclick=()=>change('Videoteca borrada',()=>{S=fresh();scope=null});
@@ -838,7 +956,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='915a5d48b596';let nueva='';
+const VER='9cb62e0323be';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
