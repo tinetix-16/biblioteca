@@ -387,7 +387,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.11.0',LECTOR='1.5.4';
+const APP='1.11.1',LECTOR='1.5.4';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const vistas=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,n])=>/^\w+$/.test(k)&&n>0).map(([k,n])=>[k,Math.floor(n)]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -594,8 +594,8 @@ async function descubrir(mas){if(mas!==true)mas=false;filtroD();if(!conD())retur
    const L=!base&&(modo==='para'||modo==='azar')?turnar(H):H.flat();if(modo==='actores')L.sort((a,b)=>a.f<b.f?1:-1);G.push(L);if(!base&&(modo==='para'&&planes.length||modo==='actores'&&p*6<g.A.length))mashay=true}
   porWeb.push(G.flat())}
  if(turno!==dturno)return;const L=turnar(porWeb);DL.push(...L);pintarD();$('dmas').hidden=!mashay;
- const con=E.filter((s,i)=>porWeb[i].length),F=con.map(s=>NV[s]&&NV[s].f).filter(Boolean).sort()[0];
- $('dq').textContent=!DL.length?(fallos?'La web no responde ahora. Prueba otra vez en unos minutos.':!planes.length?'Importa videos con sus actores y etiquetas para poder sugerirte algo.':'No hay resultados nuevos.'):mas&&!L.length?'No hay más.':'De '+(con.join(', ')||E.join(', '))+(q?'':'. Sin los que ya tienes')+'.'+(fallos?' Alguna web no ha respondido.':'')}
+ const con=E.filter((s,i)=>porWeb[i].length),F=con.filter(s=>NV[s]&&NV[s].f).map(s=>' Lista de '+s+' del '+String(NV[s].f).slice(0,10).split('-').reverse().slice(0,2).join('/')+'.').join('');
+ $('dq').textContent=!DL.length?(fallos?'La web no responde ahora. Prueba otra vez en unos minutos.':!planes.length?'Importa videos con sus actores y etiquetas para poder sugerirte algo.':'No hay resultados nuevos.'):mas&&!L.length?'No hay más.':'De '+(con.join(', ')||E.join(', '))+(q?'':'. Sin los que ya tienes')+'.'+F+(fallos?' Alguna web no ha respondido.':'')}
 function pintarD(){$('dl').innerHTML=DL.map((v,i)=>{const s=ya(v);return`<li><a href="${esc(v.u)}" data-di="${i}" target="_blank" rel="noopener noreferrer">${thumb(v)||HUECO}${v.d?`<b>${fmt(v.d)}</b>`:''}<span>${esc(v.t)}</span><small>${esc([v.por?'Por '+v.por:v.a.join(', '),v.sit].filter(Boolean).join(' · '))}</small></a><button data-dg="${i}" ${s?'disabled':''} aria-label="${s?'Ya lo tienes':'Guardar'}: ${esc(v.t)}">${s?'✓':'+'}</button></li>`}).join('')}
 function guardar(v){if(!v||ya(v))return;const k=vkey(v.u);change('Guardado en tu videoteca',()=>{S.gone=S.gone.filter(u=>vkey(u)!==k);S.v.unshift({u:v.u,t:v.t,d:v.d,o:0,g:v.g,a:v.a,c:[],i:v.i,e:v.e});const s=v.sit||host(v.u);if(!S.s.includes(s))S.s.push(s)});$('plsi').hidden=true}
 $('plsi').onclick=()=>guardar(now);$('dmas').onclick=()=>descubrir(true);
@@ -764,7 +764,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='53dc22da282b';let nueva='';
+const VER='3808e2bed88c';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
