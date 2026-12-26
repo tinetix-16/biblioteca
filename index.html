@@ -126,7 +126,7 @@ nav{padding-top:calc(8px + env(safe-area-inset-top))}main{padding:0 env(safe-are
 <div class="row"><button id="bk">Copiar mi videoteca</button><button id="wipe">Borrar todo</button></div>
 <textarea id="bkt" readonly hidden aria-label="Copia de seguridad" style="margin-top:10px"></textarea>
 </section></main>
-<dialog id="pl" aria-labelledby="plt"><div id="plf"></div><h2 id="plt"></h2><p id="pli"></p><div class="row"><button class="hot" id="pln">Siguiente</button><button id="plr">Al azar</button><button id="plb">Anterior</button><button id="plx">No se ve</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plc">Cerrar</button></div></dialog>
+<dialog id="pl" aria-labelledby="plt"><div id="plf"></div><h2 id="plt"></h2><p id="pli"></p><p>Si se queda en blanco o dice que no existe, toca «Abrir en su web».</p><div class="row"><button class="hot" id="pln">Siguiente</button><button id="plr">Al azar</button><button id="plb">Anterior</button><button id="plx">No se ve</button><a class="go" id="plo" target="_blank" rel="noopener noreferrer">Abrir en su web</a><button id="plc">Cerrar</button></div></dialog>
 <dialog id="dv"><h2>Editar video</h2><label>Título<input id="et"></label><label>Etiquetas, separadas por comas<input id="eg" autocapitalize="off"></label><label>Actores, separados por comas<input id="ea"></label><label>Temas, separados por comas<input id="ec"></label><div id="ch"></div><div class="row" style="margin-top:14px"><button class="hot" id="dvok">Listo</button><button id="del">Quitar video</button></div></dialog>
 <dialog id="dp"><h2>Playlist</h2><label>Nombre<input id="pn" maxlength="60"></label><label>Palabras para llenarla sola (opcional, separadas por comas)<input id="pw" autocapitalize="off"></label><p id="pe" role="alert"></p><div class="row"><button class="hot" id="psave">Guardar</button><button id="pcancel">Cancelar</button><button id="pdel">Eliminar</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
@@ -352,7 +352,7 @@ let to = '';
 })();</script>
 <script>{
 // Versión de la app y del lector (el código del atajo). LECTOR solo cambia cuando cambia ese código.
-const APP='1.5.0',LECTOR='1.5.0';
+const APP='1.5.1',LECTOR='1.5.0';
 const $=i=>document.getElementById(i),KEY='biblioteca-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const fresh=()=>({f:[],nf:[],ph:[],v:[],p:[],gone:[],s:[],e:1});
@@ -393,15 +393,15 @@ function draw(){const r=visible(),n=S.v.length;$('empty').hidden=!!n;$('lib').hi
 const FUERA=true;
 const thumb=v=>FUERA&&v.i?`<img src="${esc(v.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
 // Direcciones posibles para incrustar: la oficial si se conoce y, si no, las que se deducen del enlace.
-function formas(v){if(!FUERA)return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\/([^/]*)/),n=x.pathname.match(/^\/video-(\w+)\//);if(x.protocol!=='https:')return[];
- const L=m?[...(m[2]?[o+m[1]+'/'+m[2]+'/']:[]),o+m[1],o+m[1]+'/',...(m[2]?[o+m[2]+'-'+m[1]+'/']:[])]:n?[o+n[1]+'/']:[];return[...new Set(v.e?[v.e,...L]:L)]}catch(e){return[]}}
+function formas(v){if(!FUERA)return[];try{const x=new URL(v.u),o=x.origin+'/embed/',m=x.pathname.match(/^\/videos?\/(\d+)\//),n=x.pathname.match(/^\/video-(\w+)\//);if(x.protocol!=='https:')return[];
+ const L=m?[o+m[1]+'/',o+m[1]]:n?[o+n[1]+'/']:[];return[...new Set(v.e?[v.e,...L]:L)]}catch(e){return[]}}
 const embed=v=>formas(v)[0]||'';
-let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma'))||{}}catch(e){}
+let forma={};try{forma=JSON.parse(localStorage.getItem(KEY+'-forma2'))||{}}catch(e){}
 let now=null,past=[],otra=-1;
 function play(v,back){const F=formas(v),z=v.e?0:(forma[host(v.u)]||0)%F.length,s=F[now===v&&otra>=0?otra%F.length:z];if(!s)return false;$('plx').hidden=F.length<2;$('plx').textContent=now===v&&otra>=0?'No se ve ('+(otra%F.length+1)+' de '+F.length+')':'No se ve';if(now!==v)otra=-1;if(now&&now!==v&&!back)past.push(now);now=v;$('plt').textContent=v.t;$('pli').textContent=[host(v.u),fmt(v.d),...v.a].filter(Boolean).join(' · ');$('plo').href=v.u;$('plb').disabled=!past.length;
  const f=document.createElement('iframe');f.src=s;f.title=v.t;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');$('plf').replaceChildren(f);if(!$('pl').open)$('pl').showModal();return true}
 $('pl').addEventListener('close',()=>{$('plf').replaceChildren();now=null;past=[]});
-$('plx').onclick=()=>{if(!now)return;const F=formas(now),k=host(now.u);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma',JSON.stringify(forma))}catch(e){}}play(now,true)};
+$('plx').onclick=()=>{if(!now)return;const F=formas(now),k=host(now.u);otra=((otra>=0?otra:now.e?0:(forma[k]||0))+1)%F.length;if(!now.e){forma[k]=otra;try{localStorage.setItem(KEY+'-forma2',JSON.stringify(forma))}catch(e){}}play(now,true)};
 $('plc').onclick=()=>{$('plf').replaceChildren();$('pl').close()};$('plb').onclick=()=>{const v=past.pop();if(v)play(v,true)};
 $('pln').onclick=()=>{const L=visible().filter(v=>embed(v)),v=L[(L.indexOf(now)+1)%L.length];if(v)play(v)};
 $('plr').onclick=()=>{const L=visible().filter(v=>embed(v)&&v!==now),v=L[Math.floor(Math.random()*L.length)];if(v)play(v)};
@@ -557,7 +557,7 @@ if(cfg)startGh(cfg).catch(e=>{say(e&&e.status===0?'Sin conexión. Ves la lista g
 else say(local);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Actualización automática: si hay versión nueva, recarga cuando no se está usando nada.
-const VER='148616f6dfee';let nueva='';
+const VER='64e76f99c57a';let nueva='';
 const libre=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!$('paste').value&&!$('ght').value&&!busy&&!pendiente();
 const pendiente=()=>!!live&&ready&&pending().size>0;
 async function versiones(){try{const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==VER)nueva=j.v}catch(e){}renovar()}
